@@ -5,10 +5,20 @@ public struct Profile: Codable, Sendable, Equatable {
     public var playerID: PlayerID
     public var name: String
     public var soundsEnabled: Bool
-    public init(playerID: PlayerID, name: String, soundsEnabled: Bool) {
+    /// A random secret sent with every hello: the host ties it to `playerID` the first time it sees it and
+    /// turns away anyone else using that ID. Nil only in profiles saved before it existed.
+    public var secret: String?
+    /// `playerID` is also kept on this device outside the app's files (which travel with backups and phone
+    /// transfers). When this is set but the device has no ID, the files came from another phone, and this
+    /// phone takes a new ID so the two never share one.
+    public var isDeviceBound: Bool?
+    public init(playerID: PlayerID, name: String, soundsEnabled: Bool, secret: String? = nil,
+                isDeviceBound: Bool? = nil) {
         self.playerID = playerID
         self.name = name
         self.soundsEnabled = soundsEnabled
+        self.secret = secret
+        self.isDeviceBound = isDeviceBound
     }
 }
 

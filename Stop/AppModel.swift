@@ -43,6 +43,7 @@ final class AppModel {
     @ObservationIgnored private let sessions: SessionFactories
     @ObservationIgnored private let launch: LaunchOptions
     @ObservationIgnored private let backgroundTasks: BackgroundTasks
+    @ObservationIgnored private let identity: DeviceIdentity
 
     @ObservationIgnored private var hostSession: HostSession?
     @ObservationIgnored private var remoteSession: (any RemoteGameSession)?
@@ -64,7 +65,9 @@ final class AppModel {
 
     init(store: any GameStore, factory: any TransportFactory, clock: any Clock<Duration> = ContinuousClock(),
          launchArguments: [String] = ProcessInfo.processInfo.arguments, sessions: SessionFactories = .live,
-         backgroundTasks: BackgroundTasks = .live) {
+         backgroundTasks: BackgroundTasks = .live, identity: DeviceIdentity? = nil) {
+        // The app passes the keychain; tests get an identity of their own, so they never share one.
+        self.identity = identity ?? .inMemory()
         self.store = store
         self.factory = factory
         self.clock = clock
@@ -99,8 +102,10 @@ final class AppModel {
         guard route == .loading else { return }
         if let name = launch.playerName {
             await saveProfile(name: name)
-        } else {
-            profile = await store.loadProfile()
+        } else if let loaded = await store.loadProfile() {
+            let claimed = claimIdentity(loaded)
+            profile = claimed
+            if claimed != loaded { await store.saveProfile(claimed) }
         }
         guard profile != nil else {
             route = .onboarding
@@ -171,12 +176,45 @@ final class AppModel {
         await enqueueProfileWrite { [weak self] in
             guard let self else { return }
             let existing: Profile? = if let profile = self.profile { profile } else { await self.store.loadProfile() }
-            var updated = existing ?? Profile(playerID: UUID(), name: trimmed, soundsEnabled: true)
+            var updated = self.claimIdentity(existing ?? self.newProfile(name: trimmed))
             updated.name = trimmed
             self.profile = updated
             if updated != existing { await self.store.saveProfile(updated) }
         }.value
         return true
+    }
+
+    /// A first profile: this phone's ID if it already has one (the app was installed here before), else a new
+    /// one, which `claimIdentity` stores on the device.
+    private func newProfile(name: String) -> Profile {
+        Profile(playerID: identity.load() ?? UUID(), name: name, soundsEnabled: true)
+    }
+
+    /// Makes `loaded` this phone's own profile (see `DeviceIdentity`): the ID kept on the device wins; a profile
+    /// that was tied to a device, on a device with no ID, came from another phone and gets a new ID; a profile
+    /// from before IDs were kept on the device hands its ID over. Also gives it a secret if it has none (and a
+    /// new one with a new ID).
+    private func claimIdentity(_ loaded: Profile) -> Profile {
+        var profile = loaded
+        if let deviceID = identity.load() {
+            if profile.playerID != deviceID {
+                profile.playerID = deviceID
+                profile.secret = nil
+            }
+            profile.isDeviceBound = true
+        } else if profile.isDeviceBound == true {
+            let fresh = UUID()
+            // If the device can't keep an ID, the profile's own is the best there is.
+            if identity.save(fresh) {
+                Logger.app.notice("profile came from another device: new player ID")
+                profile.playerID = fresh
+                profile.secret = nil
+            }
+        } else if identity.save(profile.playerID) {
+            profile.isDeviceBound = true
+        }
+        if profile.secret == nil { profile.secret = UUID().uuidString }
+        return profile
     }
 
     /// Profile writes run one at a time, in order: two quick saves (a double tap, Settings' several commit

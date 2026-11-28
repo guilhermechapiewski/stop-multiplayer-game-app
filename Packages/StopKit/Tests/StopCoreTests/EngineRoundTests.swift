@@ -275,3 +275,37 @@ private func startedGame(players: Int = 3, stopsRequired: Int = 1, allowGiveUp: 
     #expect(s.phase == .scoring(categoryIndex: 1, completed: true))
     #expect(s.currentRound?.scores[ids[1]] == [0, 5])
 }
+
+@Test func stopForAnEarlierRoundIsStale() throws {
+    var (s, ids) = try startedGame()
+    #expect(throws: GameError.staleRound) { try send(.stop(round: 2, answers: full), ids[1], &s) }
+    #expect(throws: GameError.staleRound) { try send(.giveUp(round: 0, answers: full), ids[1], &s) }
+    #expect(s.phase == .writing && s.currentRound?.stops.isEmpty == true)
+    try send(.stop(round: 1, answers: full), ids[1], &s)
+    #expect(s.currentRound?.stops.map(\.playerID) == [ids[1]])
+}
+
+@Test func stopWithoutARoundIsNotChecked() throws {
+    // What a build from before `round` existed sends.
+    let old = Data(#"{"stop":{"answers":["Ana","Uva"]}}"#.utf8)
+    let intent = try JSONDecoder().decode(Intent.self, from: old)
+    #expect(intent == .stop(round: nil, answers: full))
+    var (s, ids) = try startedGame()
+    try send(intent, ids[1], &s)
+    #expect(s.currentRound?.stops.count == 1)
+}
+
+@Test func hostClampsOverlongNamesAndAnswers() throws {
+    var (s, ids) = try startedGame()
+    let long = String(repeating: "a", count: 500)
+    try send(.stop(round: 1, answers: [long, "Uva"]), ids[1], &s)
+    #expect(s.currentRound?.answers[ids[1]] == [String(repeating: "a", count: AnswerText.maxLength), "Uva"])
+    try send(.submitAnswers(round: 1, answers: ["x", long]), ids[2], &s)
+    #expect(s.currentRound?.answers[ids[2]]?[1].count == AnswerText.maxLength)
+
+    var lobby = try GameEngine.newGame(gameID: UUID(), hostID: ids[0], hostName: "Host",
+                                       settings: GameSettings(categories: ["A"], stopsRequired: 1, allowGiveUp: false),
+                                       language: .en)
+    try send(.join(name: "  " + long + "  "), ids[1], &lobby)
+    #expect(lobby.player(ids[1])?.name.count == Player.maxNameLength)
+}

@@ -1,3 +1,4 @@
+import StopCore
 import SwiftUI
 
 /// First launch: asks for the name friends will see.
@@ -73,7 +74,7 @@ struct NameEntryView: View {
 
 /// Display-name rules shared by onboarding and Settings.
 enum PlayerName {
-    static let maxLength = 20
+    static let maxLength = Player.maxNameLength
 
     static func isBlank(_ name: String) -> Bool {
         name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty

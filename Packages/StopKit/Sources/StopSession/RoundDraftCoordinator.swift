@@ -51,7 +51,7 @@ final class RoundDraftCoordinator {
     /// Call before sending `intent`: STOP and give up freeze their answers at once.
     func willSend(_ intent: Intent) {
         switch intent {
-        case .stop(let answers), .giveUp(let answers):
+        case .stop(_, let answers), .giveUp(_, let answers):
             guard let key = currentKey else { return }
             stopPending = true
             freeze(answers, key)

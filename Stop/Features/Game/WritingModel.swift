@@ -24,6 +24,7 @@ import StopSession
 
     /// Stores the text locally and saves the draft (the session debounces it, off the main thread).
     func update(index: Int, text: String) {
+        let text = AnswerText.clamped(text)
         guard answers.indices.contains(index), answers[index] != text else { return }
         answers[index] = text
         client.saveDraft(answers)
@@ -31,10 +32,13 @@ import StopSession
         if availability.allFilled != filled { availability.allFilled = filled }
     }
 
-    func stop() { client.send(.stop(answers: answers)) }
+    func stop() { client.send(.stop(round: round, answers: answers)) }
 
     /// Blank answers are allowed when giving up.
-    func giveUp() { client.send(.giveUp(answers: answers)) }
+    func giveUp() { client.send(.giveUp(round: round, answers: answers)) }
+
+    /// The round being written: the host turns down a STOP that reaches it in another one.
+    private var round: Int? { client.state?.currentRound?.number }
 }
 
 /// Whether STOP can be tapped. Written only when the value flips, so only the STOP button re-renders.

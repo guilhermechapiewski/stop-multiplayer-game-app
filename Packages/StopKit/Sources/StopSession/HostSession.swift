@@ -40,6 +40,11 @@ public final class HostSession {
     @ObservationIgnored var playerConnection: [PlayerID: any Connection] = [:]
     /// Started at each connected player's last message.
     @ObservationIgnored var lastSeen: [PlayerID: Stopwatch] = [:]
+    /// Started when a connection was accepted, until it says hello.
+    @ObservationIgnored var awaitingHello: [UUID: Stopwatch] = [:]
+    /// The secret each player's phone first said hello with. Only in memory: a host that restarts takes the
+    /// next hello's word for it.
+    @ObservationIgnored var playerSecrets: [PlayerID: String] = [:]
     @ObservationIgnored var intentLogs: [PlayerID: IntentLog] = [:]
     @ObservationIgnored var isShutDown = false
     /// After `shutdown()`: waits out `shutdownGrace`, then closes the transport.
@@ -95,18 +100,22 @@ public final class HostSession {
         persist()
     }
 
-    /// Scene foreground: restart a failed listener (or any listener while access was denied: the player may have
-    /// just allowed it in Settings), check access again, restart the loops, then resync everyone.
+    /// Scene foreground: restart the listener, check access again, restart the loops, then resync everyone.
+    ///
+    /// The listener is always replaced: iOS may take a suspended app's listening socket without the listener
+    /// ever reporting a failure, and the game would then look fine but be unreachable. Accepted connections
+    /// are not affected.
     public func resume() {
         guard !isShutDown else { return }
         listenerRestarts = 0
-        if listener == nil || listenerFailed || isLocalNetworkDenied {
-            restartListener()
-        }
+        restartListener()
         stopPermissionBrowser()
         startPermissionBrowser()
         lastSeen = lastSeen.mapValues { _ in Stopwatch(clock) }
+        awaitingHello = awaitingHello.mapValues { _ in Stopwatch(clock) }
         startLoops()
+        // The heartbeat first: it tells clients that heard "going away" that the host is back.
+        broadcast(.heartbeat)
         broadcastSnapshots()
     }
 
@@ -259,8 +268,21 @@ public final class HostSession {
         restartListenerIfDue()
         if permissionBrowser == nil { startPermissionBrowser() }
         broadcast(.heartbeat)
-        for player in Array(playerConnection.keys) where (lastSeen[player]?.elapsed ?? .zero) >= timing.awayAfter {
-            markAway(player)
+        for (player, connection) in Array(playerConnection) {
+            let silent = lastSeen[player]?.elapsed ?? .zero
+            if silent >= timing.dropAfterSilence {
+                // Dead, or a phone asleep in a pocket: either way it dials again when it's back, and until
+                // then nothing piles up behind a connection nobody reads.
+                SessionLog.host.notice("dropping a connection silent for \(silent)")
+                drop(connection)
+            } else if silent >= timing.awayAfter {
+                markAway(player)
+            }
+        }
+        for (id, opened) in awaitingHello where opened.elapsed >= timing.dropAfterSilence {
+            SessionLog.host.notice("dropping a connection that never said hello")
+            awaitingHello[id] = nil
+            openConnections[id]?.close()
         }
     }
 

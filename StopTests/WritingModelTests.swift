@@ -28,6 +28,22 @@ struct WritingModelTests {
         #expect(!model.availability.allFilled)
     }
 
+    @Test func stopNamesTheRoundAndAnswersAreCapped() {
+        client.state = GameState(
+            gameID: UUID(), hostID: client.localPlayerID, version: 1, language: .en,
+            settings: GameSettings(categories: ["A"], stopsRequired: 1, allowGiveUp: true),
+            players: [Player(id: client.localPlayerID, name: "Gui", presence: .present)], phase: .writing,
+            rounds: [Round(number: 1, letter: "A", participants: []), Round(number: 2, letter: "B", participants: [])],
+            usedLetters: ["A", "B"])
+        let model = WritingModel(categoryCount: 1, client: client, initial: nil)
+        model.update(index: 0, text: String(repeating: "b", count: 200))
+        let capped = String(repeating: "b", count: AnswerText.maxLength)
+        #expect(model.text(at: 0) == capped)
+        model.stop()
+        model.giveUp()
+        #expect(client.sent == [.stop(round: 2, answers: [capped]), .giveUp(round: 2, answers: [capped])])
+    }
+
     /// Keystrokes that don't flip "all filled" must not invalidate the STOP button.
     @Test func keystrokeWithoutFlipDoesNotInvalidateAvailability() {
         let model = WritingModel(categoryCount: 2, client: client, initial: nil)

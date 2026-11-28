@@ -74,6 +74,26 @@ Run each step during a real game, starting from the lobby. "Everyone" means ever
 - [ ] The player relaunches the app: it rejoins the same game automatically and the typed answers are restored
       into the fields.
 
+### Lock the host for a few minutes
+
+- [ ] During writing or scoring, lock the host phone (side button) and leave it locked for at least 2 minutes.
+      Everyone sees "Waiting for host to come back".
+- [ ] Meanwhile one player force-quits the app and relaunches it: it shows that it's reconnecting.
+- [ ] Unlock the host and return to the app: within a few seconds every player is back, **including the one
+      who relaunched** (it has to find the game again, so this checks the host is still discoverable).
+- [ ] Open **Join** on a phone that isn't in the game: the host's game is listed (as already started).
+
+### Host loses its own Wi-Fi
+
+- [ ] With a game under way, turn Wi-Fi off on the host phone (Settings, not Control Center). Players see
+      "Waiting for host to come back".
+- [ ] After about 5 seconds the host sees "Nobody is connected", pointing at its own Wi-Fi.
+- [ ] Turn Wi-Fi back on: everyone rejoins by themselves and the notice goes away.
+
+### Two phones set up from the same backup (if you have such a pair)
+
+- [ ] Both phones join the same game: they show up as two players, and neither knocks the other out.
+
 ### Force-quit the host mid-scoring and relaunch
 
 - [ ] During scoring, after at least one category has been scored, force-quit the host app.

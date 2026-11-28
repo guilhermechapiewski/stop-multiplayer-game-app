@@ -128,10 +128,12 @@ private final class Harness {
 
     /// Connects and sends `.hello`; doesn't wait for the reply.
     func connect(_ id: PlayerID = UUID(), name: String = "Ana", gameID: UUID? = nil,
-                 protocolVersion: Int = currentProtocolVersion, explicitRejoin: Bool = true) async throws -> RawClient {
+                 protocolVersion: Int = currentProtocolVersion, explicitRejoin: Bool = true,
+                 secret: String? = nil) async throws -> RawClient {
         let game = try #require(await browse())
         let client = RawClient(net.connect(to: game.endpoint), playerID: id)
-        client.send(.hello(playerID: id, name: name, gameID: gameID, lastVersion: nil, explicitRejoin: explicitRejoin),
+        client.send(.hello(playerID: id, name: name, gameID: gameID, lastVersion: nil, explicitRejoin: explicitRejoin,
+                           secret: secret),
                     protocolVersion: protocolVersion)
         return client
     }
@@ -735,5 +737,85 @@ struct HostSessionTests {
         await waitUntil("linger timer") { h.clock.sleeperCount == 1 }
         await h.clock.advance(by: .seconds(5))
         #expect(await ana.untilClosed())
+    }
+
+    // MARK: Proactive connectivity fixes
+
+    @Test func silentConnectionIsClosedAfterTenSeconds() async throws {
+        let h = try Harness(awayAfter: .seconds(3))
+        let ana = try await h.join("Ana")
+        await h.advance(seconds: 9)
+        #expect(h.host.playerConnection[ana.playerID] != nil)
+        await h.advance(seconds: 1)
+        #expect(h.host.playerConnection[ana.playerID] == nil)
+        #expect(await ana.untilClosed())
+        #expect(h.host.state.player(ana.playerID)?.presence == .away)
+        await waitUntil("forgotten") { h.host.openConnections.isEmpty }
+    }
+
+    @Test func connectionThatNeverSaysHelloIsClosed() async throws {
+        let h = try Harness()
+        let game = try #require(await h.browse())
+        let stranger = RawClient(h.net.connect(to: game.endpoint), playerID: UUID())
+        await waitUntil("accepted") { h.host.openConnections.count == 1 }
+        await h.advance(seconds: 10)
+        #expect(await stranger.untilClosed())
+        await waitUntil("forgotten") { h.host.openConnections.isEmpty && h.host.awaitingHello.isEmpty }
+    }
+
+    @Test func helloWithAnotherSecretIsTurnedAwayAndThePlayerKeepsTheirPlace() async throws {
+        let h = try Harness()
+        let id = UUID()
+        let ana = try await h.connect(id, secret: "ana's")
+        guard case .welcome = await ana.next() else { Issue.record("expected welcome"); return }
+        // Another phone with Ana's ID: a different secret, or none at all.
+        for secret in ["someone else's", nil] {
+            let impostor = try await h.connect(id, name: "Eve", secret: secret)
+            #expect(await impostor.next() == .rejected(.gameClosed))
+        }
+        #expect(h.host.playerConnection[id]?.id == ana.connection.id)
+        #expect(h.host.state.player(id)?.name == "Ana")
+        // Ana's own phone reconnecting is welcome.
+        let again = try await h.connect(id, secret: "ana's")
+        guard case .welcome = await again.next() else { Issue.record("expected welcome"); return }
+    }
+
+    @Test func playerFromABuildWithoutSecretsCanStillReconnect() async throws {
+        let h = try Harness()
+        let ana = try await h.join("Ana")
+        let again = try await h.connect(ana.playerID)
+        guard case .welcome = await again.next() else { Issue.record("expected welcome"); return }
+    }
+
+    @Test func resumeAlwaysReplacesTheListenerAndKeepsConnections() async throws {
+        let h = try Harness()
+        let ana = try await h.join("Ana")
+        let first = try #require(await h.browse())
+        h.host.suspend()
+        h.host.resume()
+        let second = try #require(await h.browse { _ in true })
+        #expect(second.endpoint != first.endpoint)
+        // The connection made through the old listener still works, and the new one accepts.
+        let id = ana.send(.nextRound)
+        #expect(await ana.ack(for: id) == .ack(id: id, error: .notHost))
+        _ = try await h.join("Bia")
+    }
+
+    @Test func resumeHeartbeatsBeforeItResyncs() async throws {
+        let h = try Harness()
+        let ana = try await h.join("Ana")
+        h.host.suspend()
+        h.host.resume()
+        var afterGoingAway: [WireMessage.Body] = []
+        var sawGoingAway = false
+        let events = ana.connection.events
+        for await event in events {
+            guard case .message(let data) = event, let body = try? WireMessage.decode(data).body else { continue }
+            if sawGoingAway { afterGoingAway.append(body) }
+            if body == .goingAway { sawGoingAway = true }
+            if afterGoingAway.count == 2 { break }
+        }
+        #expect(afterGoingAway.first == .heartbeat)
+        if case .snapshot = afterGoingAway.last {} else { Issue.record("expected a snapshot after the heartbeat") }
     }
 }

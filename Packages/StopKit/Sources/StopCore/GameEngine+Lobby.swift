@@ -2,7 +2,7 @@ import Foundation
 
 extension GameEngine {
     static func join(name: String, sender: PlayerID, state: inout GameState) throws(GameError) -> Bool {
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = Player.clampedName(name)
         guard !trimmed.isEmpty else { throw .invalidSettings }
         if let index = state.players.firstIndex(where: { $0.id == sender }) {
             let player = state.players[index]

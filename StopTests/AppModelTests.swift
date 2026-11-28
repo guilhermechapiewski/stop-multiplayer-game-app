@@ -83,7 +83,9 @@ struct AppModelTests {
         let model = makeModel()
         await model.bootstrap()
         #expect(model.route == .home)
-        #expect(model.profile == saved)
+        // The same player, now with the ID kept on the device and a secret (see `DeviceIdentityTests`).
+        #expect(model.profile?.playerID == saved.playerID && model.profile?.name == saved.name)
+        #expect(await store.loadProfile() == model.profile)
     }
 
     @Test func playerNameArgumentSkipsOnboarding() async {
@@ -183,7 +185,7 @@ struct AppModelTests {
         #expect(model.route == .rejoining(ref))
         let made = try #require(sessions.clients.first)
         #expect(made.target == .rejoin(gameID: ref.gameID))
-        #expect(made.profile == profile)
+        #expect(made.profile.playerID == profile.playerID && made.profile == model.profile)
         #expect(made.session.started)
         #expect(model.client === made.session)
     }
@@ -315,7 +317,7 @@ struct AppModelTests {
         #expect(model.route == .game)
         let made = try #require(sessions.clients.first)
         #expect(made.target == .discovered(game))
-        #expect(made.profile == profile)
+        #expect(made.profile.playerID == profile.playerID && made.profile == model.profile)
         #expect(made.session.started)
     }
 

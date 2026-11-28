@@ -1172,6 +1172,17 @@
       },
       "comment" : "Home button that starts setting up a game on this phone."
     },
+    "If your friends are still playing, check that Wi‑Fi is on on this phone." : {
+      "comment" : "Message of the notice the host sees when every other player is away: the host's own phone may have lost its connection.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se seus amigos ainda estão jogando, veja se o Wi‑Fi deste celular está ligado."
+          }
+        }
+      }
+    },
     "In progress · tap to rejoin if you were playing" : {
       "comment" : "Join list detail for a game that already started: players who were in it can tap to get back in.",
       "localizations" : {
@@ -1454,6 +1465,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Próxima rodada"
+          }
+        }
+      }
+    },
+    "Nobody is connected" : {
+      "comment" : "Title of the notice the host sees when every other player has been away for a few seconds.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ninguém está conectado"
           }
         }
       }

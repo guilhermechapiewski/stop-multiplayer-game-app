@@ -19,7 +19,8 @@ struct StopApp: App {
             factory = demo.network
         }
         #endif
-        _model = State(initialValue: AppModel(store: store, factory: factory, launchArguments: arguments))
+        _model = State(initialValue: AppModel(store: store, factory: factory, launchArguments: arguments,
+                                                 identity: .keychain))
     }
 
     #if DEBUG

@@ -38,8 +38,10 @@ extension GameEngine {
         return true
     }
 
-    static func stop(_ answers: [String], kind: StopKind, sender: PlayerID,
+    static func stop(_ answers: [String], round number: Int?, kind: StopKind, sender: PlayerID,
                      state: inout GameState) throws(GameError) -> Bool {
+        // Before the phase: a STOP meant for an earlier round is stale whatever this round is doing.
+        if let number, let current = state.currentRound, current.number != number { throw .staleRound }
         guard state.phase == .writing, let round = state.currentRound else { throw .wrongPhase }
         guard round.participants.contains(sender) else { throw .notParticipant }
         if kind == .giveUp && !state.settings.allowGiveUp { throw .giveUpNotAllowed }
@@ -48,7 +50,7 @@ extension GameEngine {
         if kind == .stop && answers.contains(where: AnswerText.isBlank) { throw .answersIncomplete }
         let index = state.rounds.count - 1
         state.rounds[index].stops.append(StopRecord(playerID: sender, kind: kind))
-        state.rounds[index].answers[sender] = answers
+        state.rounds[index].answers[sender] = answers.map(AnswerText.clamped)
         reevaluateRound(&state)
         return true
     }
@@ -72,6 +74,7 @@ extension GameEngine {
         guard round.participants.contains(sender) else { throw .notParticipant }
         if round.answers[sender] != nil { return false }
         guard answers.count == state.settings.categories.count else { throw .answersIncomplete }
+        let answers = answers.map(AnswerText.clamped)
         state.rounds[state.rounds.count - 1].answers[sender] = answers
         applyLateAnswers(answers, for: sender, state: &state)
         advanceIfComplete(&state)

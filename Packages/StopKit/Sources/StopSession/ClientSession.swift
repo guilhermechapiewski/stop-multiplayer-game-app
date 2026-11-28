@@ -66,6 +66,11 @@ public final class ClientSession: GameClient {
     @ObservationIgnored var dialed: Stopwatch
     /// Started when the host was last lost (or at start, before any welcome).
     @ObservationIgnored private var awaySince: Stopwatch?
+    /// Just back in the foreground on a connection that may have died meanwhile: see `SessionTiming.resumeProbe`.
+    @ObservationIgnored private var isProbing = false
+    /// The host said it's going away on this connection: it stays away until it heartbeats again, whatever
+    /// else it still sends on its way out.
+    @ObservationIgnored private var hostAnnouncedAway = false
 
     public init(profile: Profile, target: Target, factory: any TransportFactory, store: any GameStore,
                 clock: any Clock<Duration>, timing: SessionTiming = .standard) {
@@ -130,7 +135,13 @@ public final class ClientSession: GameClient {
         guard !isEnded, isStarted else { return }
         lastHeard = Stopwatch(clock)
         startWatchdog()
-        guard !isWelcomed else { return }
+        if isWelcomed {
+            // The connection may have died while the app was suspended: say hi now (the host shows us back
+            // at once) and expect to hear from it shortly.
+            isProbing = true
+            transmit(.heartbeat)
+            return
+        }
         reconnectAttempts = 0
         reconnectNow()
     }
@@ -228,34 +239,42 @@ public final class ClientSession: GameClient {
     }
 
     func connectionReady() {
+        SessionLog.client.info("connected, saying hello")
         transmit(.hello(playerID: profile.playerID, name: profile.name, gameID: gameID, lastVersion: state?.version,
-                        explicitRejoin: asksExplicitRejoin))
+                        explicitRejoin: asksExplicitRejoin, secret: profile.secret))
     }
 
     func receive(_ data: Data) {
-        guard let message = try? WireMessage.decode(data) else { return }
+        guard let message = try? WireMessage.decode(data) else {
+            SessionLog.client.error("dropped an undecodable message (\(data.count) bytes)")
+            return
+        }
         if message.body == .goingAway {
+            hostAnnouncedAway = true
             hostWentAway()
             return
         }
-        heard()
+        heard(message.body)
         switch message.body {
         case .welcome(let welcome):
+            SessionLog.client.info("welcomed at version \(welcome.version)")
             isWelcomed = true
             asksExplicitRejoin = false
             reconnectAttempts = 0
             cancelReconnect()
             stopBrowsing()
-            for item in pending { transmit(.intent(id: item.id, item.intent)) }
             if !isEnded { hostStatus = .connected }
             // The welcome is authoritative even if older than what we saw (the host may have restored an
             // earlier save).
             apply(welcome)
             guard !isEnded else { return }
+            // After applying it: a STOP queued for a round that's over was dropped there.
+            for item in pending { transmit(.intent(id: item.id, item.intent)) }
             let ref = ActiveGameRef(gameID: welcome.gameID, role: .client,
                                     hostName: welcome.player(welcome.hostID)?.name ?? "")
             storeQueue.enqueue { await $0.saveActiveGame(ref) }
         case .rejected(let reason):
+            SessionLog.client.notice("rejected: \(reason.rawValue, privacy: .public)")
             switch reason {
             case .versionMismatch: end(.versionMismatch)
             case .gameClosed, .wrongGame: end(.gameClosed)
@@ -274,6 +293,15 @@ public final class ClientSession: GameClient {
     private func apply(_ next: GameState) {
         let old = state
         state = next
+        // A STOP or give up still waiting to be sent belongs to the round it was made in.
+        let before = pending.count
+        pending.removeAll { item in
+            switch item.intent {
+            case .stop(let round?, _), .giveUp(let round?, _): round != next.currentRound?.number
+            default: false
+            }
+        }
+        let droppedStop = pending.count != before
         for change in PresenceDiff.changes(from: old, to: next) where change.playerID != localPlayerID {
             presenceContinuation.yield(change)
         }
@@ -283,13 +311,28 @@ public final class ClientSession: GameClient {
             end(.gameOver)
         } else {
             drafts.stateDidChange(next)
+            if droppedStop { drafts.stopRejected() }
         }
     }
 
     // MARK: Host liveness
 
-    private func heard() {
+    /// The connection is gone: what was only true of it no longer is.
+    func connectionDidReset() {
+        isWelcomed = false
+        isProbing = false
+        hostAnnouncedAway = false
+    }
+
+    private func heard(_ body: WireMessage.Body) {
         lastHeard = Stopwatch(clock)
+        isProbing = false
+        switch body {
+        case .heartbeat, .welcome: hostAnnouncedAway = false
+        default: break
+        }
+        // A host on its way to the background may still answer an intent: it's away all the same.
+        guard !hostAnnouncedAway else { return }
         awaySince = nil
         if isWelcomed, !isEnded, hostStatus != .connected { hostStatus = .connected }
     }
@@ -331,9 +374,19 @@ public final class ClientSession: GameClient {
         if isWelcomed {
             transmit(.heartbeat)
             let quiet = lastHeard.elapsed
-            if quiet >= timing.awayAfter { hostWentAway() }
-            if quiet >= timing.reconnectAfterSilence { recycleConnection() }
-        } else if connection != nil, dialed.elapsed >= timing.reconnectAfterSilence {
+            if isProbing, quiet >= timing.resumeProbe {
+                SessionLog.client.notice("no word from the host after resuming: reconnecting")
+                hostWentAway()
+                recycleConnection()
+            } else {
+                if quiet >= timing.awayAfter { hostWentAway() }
+                if quiet >= timing.reconnectAfterSilence {
+                    SessionLog.client.notice("host silent: reconnecting")
+                    recycleConnection()
+                }
+            }
+        } else if connection != nil, dialed.elapsed >= timing.dialTimeout {
+            SessionLog.client.notice("not welcomed in time: dialing again")
             recycleConnection()
         }
         if hostStatus == .away || hostStatus == .connecting, let awaySince, awaySince.elapsed >= timing.hostGoneAfter {
@@ -345,6 +398,7 @@ public final class ClientSession: GameClient {
 
     func end(_ reason: EndReason) {
         guard !isEnded else { return }
+        SessionLog.client.notice("ended: \(String(describing: reason), privacy: .public)")
         hostStatus = .ended(reason)
         stopWatchdog()
         cancelReconnect()

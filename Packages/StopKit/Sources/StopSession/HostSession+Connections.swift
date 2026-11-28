@@ -20,6 +20,7 @@ extension HostSession {
                 case .permissionDenied:
                     isLocalNetworkDenied = true
                 case .failed:
+                    SessionLog.host.error("listener failed")
                     listenerFailed = true
                     listenerFailedAt = Stopwatch(clock)
                 case .connection(let connection):
@@ -72,6 +73,7 @@ extension HostSession {
 
     private func accept(_ connection: any Connection) {
         openConnections[connection.id] = connection
+        awaitingHello[connection.id] = Stopwatch(clock)
         connection.start()
         Task { [weak self] in
             for await event in connection.events {
@@ -86,10 +88,13 @@ extension HostSession {
     }
 
     private func receive(_ data: Data, on connection: any Connection) {
-        guard let message = try? WireMessage.decode(data) else { return }
-        if case .hello(let playerID, let name, let gameID, _, let explicitRejoin) = message.body {
+        guard let message = try? WireMessage.decode(data) else {
+            SessionLog.host.error("dropped an undecodable message (\(data.count) bytes)")
+            return
+        }
+        if case .hello(let playerID, let name, let gameID, _, let explicitRejoin, let secret) = message.body {
             hello(message.protocolVersion, playerID: playerID, name: name, gameID: gameID,
-                  explicitRejoin: explicitRejoin, on: connection)
+                  explicitRejoin: explicitRejoin, secret: secret, on: connection)
             return
         }
         guard let player = connectionPlayer[connection.id] else { return }
@@ -110,10 +115,16 @@ extension HostSession {
     }
 
     private func hello(_ protocolVersion: Int, playerID: PlayerID, name: String, gameID: UUID?,
-                       explicitRejoin: Bool, on connection: any Connection) {
+                       explicitRejoin: Bool, secret: String?, on connection: any Connection) {
         guard protocolVersion == currentProtocolVersion else { return reject(connection, .versionMismatch) }
         if let gameID, gameID != state.gameID { return reject(connection, .wrongGame) }
         guard !isShutDown, playerID != state.hostID else { return reject(connection, .gameClosed) }
+        if let known = playerSecrets[playerID], known != secret {
+            // Someone else using a player's ID (another phone on the network, or a phone set up from this
+            // one's backup): the player it belongs to keeps their place.
+            SessionLog.host.notice("hello with the wrong secret for a known player")
+            return reject(connection, .gameClosed)
+        }
         if !explicitRejoin, state.player(playerID)?.presence == .removed {
             // A removed player's phone reconnecting on its own: show it the state (it ends with the "removed"
             // notice) without taking it back. Only choosing the game in the Join list rejoins.
@@ -133,6 +144,8 @@ extension HostSession {
             connectionPlayer[previous.id] = nil
             previous.close()
         }
+        if let secret, playerSecrets[playerID] == nil { playerSecrets[playerID] = secret }
+        awaitingHello[connection.id] = nil
         connectionPlayer[connection.id] = playerID
         playerConnection[playerID] = connection
         lastSeen[playerID] = Stopwatch(clock)
@@ -141,6 +154,7 @@ extension HostSession {
     }
 
     private func reject(_ connection: any Connection, _ reason: RejectReason) {
+        SessionLog.host.notice("rejecting a hello: \(reason.rawValue, privacy: .public)")
         send(.rejected(reason), to: connection)
         connection.close()
     }
@@ -165,8 +179,16 @@ extension HostSession {
         mutate { GameEngine.setPresence(.present, for: player, in: &$0) }
     }
 
+    /// Closes a player's connection and marks them away.
+    func drop(_ connection: any Connection) {
+        let player = unmap(connection)
+        connection.close()
+        if let player { markAway(player) }
+    }
+
     private func closed(_ connection: any Connection) {
         openConnections[connection.id] = nil
+        awaitingHello[connection.id] = nil
         guard let player = unmap(connection) else { return }
         markAway(player)
     }

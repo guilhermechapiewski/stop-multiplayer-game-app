@@ -720,7 +720,7 @@ struct ClientSessionTests {
         fake.connections.last?.close()
         await stepUntil(clock, seconds: 5) { fake.received.count >= 3 }
         let explicit = fake.received.compactMap { body -> Bool? in
-            if case .hello(_, _, _, _, let explicitRejoin) = body { explicitRejoin } else { nil }
+            if case .hello(_, _, _, _, let explicitRejoin, _) = body { explicitRejoin } else { nil }
         }
         #expect(explicit == [true, true, false])
     }
@@ -733,7 +733,7 @@ struct ClientSessionTests {
                                 clock: clock)
         ana.start()
         await waitUntil("hello") { !fake.received.isEmpty }
-        guard case .hello(_, _, _, _, let explicitRejoin) = fake.received.first else {
+        guard case .hello(_, _, _, _, let explicitRejoin, _) = fake.received.first else {
             Issue.record("expected hello")
             return
         }
@@ -831,5 +831,128 @@ struct ClientSessionTests {
             return ref == nil && draft == nil
         }
         #expect(h.host.state.player(ana.localPlayerID)?.presence != .left)
+    }
+
+    // MARK: Proactive connectivity fixes
+
+    private func writingState(gameID: UUID, me: PlayerID, round: Int, version: Int) -> GameState {
+        var state = fakeState(gameID: gameID, me: me, version: version)
+        state.rounds = (1...round).map { Round(number: $0, letter: "A", participants: state.players.map(\.id)) }
+        state.phase = .writing
+        return state
+    }
+
+    private func fakeGame(secret: String? = nil) async -> (FakeHost, ClientSession, TestClock, UUID) {
+        let net = InMemoryNetwork(), clock = TestClock(), gameID = UUID()
+        let fake = FakeHost(net: net, gameID: gameID)
+        let profile = Profile(playerID: UUID(), name: "Ana", soundsEnabled: false, secret: secret)
+        let ana = ClientSession(profile: profile, target: .rejoin(gameID: gameID), factory: net,
+                                store: InMemoryGameStore(), clock: clock)
+        ana.start()
+        await waitUntil("hello") { !fake.received.isEmpty }
+        return (fake, ana, clock, gameID)
+    }
+
+    @Test func helloCarriesTheProfileSecret() async throws {
+        let (fake, ana, _, _) = await fakeGame(secret: "s3cret")
+        defer { ana.stop() }
+        guard case .hello(_, _, _, _, _, let secret) = fake.received.first else {
+            Issue.record("expected hello")
+            return
+        }
+        #expect(secret == "s3cret")
+    }
+
+    @Test func stopQueuedWhileDisconnectedIsDroppedOnceTheRoundIsOver() async throws {
+        let (fake, ana, clock, gameID) = await fakeGame()
+        defer { ana.stop() }
+        fake.send(.welcome(writingState(gameID: gameID, me: ana.localPlayerID, round: 1, version: 5)))
+        await waitUntil("connected") { ana.hostStatus == .connected }
+        ana.send(.stop(round: 1, answers: ["Ana", "Anta"]))
+        await waitUntil("stop sent") { fake.received.contains { if case .intent = $0 { true } else { false } } }
+        #expect(ana.frozenAnswers == ["Ana", "Anta"])
+        // Never acked; the connection drops and comes back in round 2.
+        let before = fake.received.count
+        fake.connections.last?.close()
+        await stepUntil(clock, seconds: 5) { fake.received.count > before }
+        fake.send(.welcome(writingState(gameID: gameID, me: ana.localPlayerID, round: 2, version: 20)))
+        await waitUntil("round 2") { ana.state?.currentRound?.number == 2 }
+        await waitUntil("connected again") { ana.hostStatus == .connected }
+        #expect(ana.pendingIntentCount == 0)
+        #expect(ana.frozenAnswers == nil)
+        await poll { false }
+        let resent = fake.received.dropFirst(before).contains { if case .intent = $0 { true } else { false } }
+        #expect(!resent)
+    }
+
+    @Test func stopQueuedWhileDisconnectedIsResentInTheSameRound() async throws {
+        let (fake, ana, clock, gameID) = await fakeGame()
+        defer { ana.stop() }
+        fake.send(.welcome(writingState(gameID: gameID, me: ana.localPlayerID, round: 1, version: 5)))
+        await waitUntil("connected") { ana.hostStatus == .connected }
+        ana.send(.stop(round: 1, answers: ["Ana", "Anta"]))
+        await waitUntil("stop sent") { fake.received.contains { if case .intent = $0 { true } else { false } } }
+        let before = fake.received.count
+        fake.connections.last?.close()
+        await stepUntil(clock, seconds: 5) { fake.received.count > before }
+        fake.send(.welcome(writingState(gameID: gameID, me: ana.localPlayerID, round: 1, version: 6)))
+        await waitUntil("resent") {
+            fake.received.dropFirst(before).contains { if case .intent = $0 { true } else { false } }
+        }
+        #expect(ana.pendingIntentCount == 1)
+    }
+
+    @Test func deadConnectionIsReplacedSoonAfterResuming() async throws {
+        let (fake, ana, clock, gameID) = await fakeGame()
+        defer { ana.stop() }
+        fake.send(.welcome(fakeState(gameID: gameID, me: ana.localPlayerID, version: 1)))
+        await waitUntil("connected") { ana.hostStatus == .connected }
+        ana.suspend()
+        ana.resume()
+        // Says hi at once, then hears nothing: away and dialing again after 2 s (not 6).
+        await waitUntil("heartbeat on resume") { fake.received.contains(.heartbeat) }
+        await stepUntil(clock, seconds: 3) { fake.connections.count >= 2 }
+        #expect(fake.connections.count == 2)
+        #expect(ana.hostStatus == .away)
+    }
+
+    @Test func liveConnectionSurvivesResuming() async throws {
+        let (fake, ana, clock, gameID) = await fakeGame()
+        defer { ana.stop() }
+        fake.send(.welcome(fakeState(gameID: gameID, me: ana.localPlayerID, version: 1)))
+        await waitUntil("connected") { ana.hostStatus == .connected }
+        ana.suspend()
+        ana.resume()
+        for _ in 0..<4 {
+            fake.send(.heartbeat)
+            await poll { false }
+            await stepUntil(clock, seconds: 1) { false }
+        }
+        #expect(fake.connections.count == 1)
+        #expect(ana.hostStatus == .connected)
+    }
+
+    @Test func hostThatSaidGoingAwayStaysAwayUntilItHeartbeats() async throws {
+        let (fake, ana, _, gameID) = await fakeGame()
+        defer { ana.stop() }
+        fake.send(.welcome(fakeState(gameID: gameID, me: ana.localPlayerID, version: 1)))
+        await waitUntil("connected") { ana.hostStatus == .connected }
+        fake.send(.goingAway)
+        await waitUntil("away") { ana.hostStatus == .away }
+        // On its way out the host still answers something: the state is taken, the host is still away.
+        fake.send(.snapshot(fakeState(gameID: gameID, me: ana.localPlayerID, version: 2)))
+        await waitUntil("snapshot applied") { ana.state?.version == 2 }
+        #expect(ana.hostStatus == .away)
+        fake.send(.heartbeat)
+        await waitUntil("back") { ana.hostStatus == .connected }
+    }
+
+    @Test func firstDialGetsTenSecondsToBeWelcomed() async throws {
+        let (fake, ana, clock, _) = await fakeGame()
+        defer { ana.stop() }
+        await stepUntil(clock, seconds: 9) { fake.connections.count >= 2 }
+        #expect(fake.connections.count == 1)
+        await stepUntil(clock, seconds: 3) { fake.connections.count >= 2 }
+        #expect(fake.connections.count == 2)
     }
 }

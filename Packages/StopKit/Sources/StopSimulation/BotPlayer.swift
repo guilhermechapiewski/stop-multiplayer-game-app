@@ -178,7 +178,7 @@ import StopSession
                         self.stop(allowGiveUp: allowGiveUp)
                     }
                 case .giveUp:
-                    if allowGiveUp { self.send(.giveUp(answers: self.typed)) }
+                    if allowGiveUp { self.send(.giveUp(round: self.client.state?.currentRound?.number, answers: self.typed)) }
                 }
             }
         }
@@ -192,9 +192,9 @@ import StopSession
     private func stop(allowGiveUp: Bool) {
         guard !hasStopped else { return }
         if !typed.contains(where: AnswerText.isBlank) {
-            send(.stop(answers: typed))
+            send(.stop(round: client.state?.currentRound?.number, answers: typed))
         } else if allowGiveUp {
-            send(.giveUp(answers: typed))
+            send(.giveUp(round: client.state?.currentRound?.number, answers: typed))
         }
     }
 

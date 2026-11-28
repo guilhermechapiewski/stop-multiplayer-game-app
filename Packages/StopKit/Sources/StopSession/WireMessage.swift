@@ -12,7 +12,8 @@ extension WireMessage.Body {
     /// before it existed sends none). It then decodes as false, so the host still reads the hello and answers
     /// with its version check instead of dropping a message it can't decode.
     private enum Wire: Codable {
-        case hello(playerID: PlayerID, name: String, gameID: UUID?, lastVersion: Int?, explicitRejoin: Bool?)
+        case hello(playerID: PlayerID, name: String, gameID: UUID?, lastVersion: Int?, explicitRejoin: Bool?,
+                   secret: String?)
         case welcome(GameState)
         case rejected(RejectReason)
         case intent(id: UUID, Intent)
@@ -23,9 +24,9 @@ extension WireMessage.Body {
 
     public init(from decoder: any Decoder) throws {
         self = switch try Wire(from: decoder) {
-        case let .hello(playerID, name, gameID, lastVersion, explicitRejoin):
+        case let .hello(playerID, name, gameID, lastVersion, explicitRejoin, secret):
             .hello(playerID: playerID, name: name, gameID: gameID, lastVersion: lastVersion,
-                   explicitRejoin: explicitRejoin ?? false)
+                   explicitRejoin: explicitRejoin ?? false, secret: secret)
         case .welcome(let state): .welcome(state)
         case .rejected(let reason): .rejected(reason)
         case let .intent(id, intent): .intent(id: id, intent)
@@ -39,9 +40,9 @@ extension WireMessage.Body {
 
     public func encode(to encoder: any Encoder) throws {
         let wire: Wire = switch self {
-        case let .hello(playerID, name, gameID, lastVersion, explicitRejoin):
+        case let .hello(playerID, name, gameID, lastVersion, explicitRejoin, secret):
             .hello(playerID: playerID, name: name, gameID: gameID, lastVersion: lastVersion,
-                   explicitRejoin: explicitRejoin)
+                   explicitRejoin: explicitRejoin, secret: secret)
         case .welcome(let state): .welcome(state)
         case .rejected(let reason): .rejected(reason)
         case let .intent(id, intent): .intent(id: id, intent)
@@ -62,7 +63,11 @@ public struct WireMessage: Codable, Sendable, Equatable {
     public enum Body: Codable, Sendable, Equatable {
         /// `explicitRejoin`: the player chose this game in the Join list (not an automatic reconnect or a
         /// rejoin after relaunch). Only then does the host take back a player it removed.
-        case hello(playerID: PlayerID, name: String, gameID: UUID?, lastVersion: Int?, explicitRejoin: Bool)
+        ///
+        /// `secret`: the phone's `Profile.secret`. The host remembers the first one it sees for a player ID and
+        /// rejects hellos for that ID with another (or none). Builds from before it existed send none.
+        case hello(playerID: PlayerID, name: String, gameID: UUID?, lastVersion: Int?, explicitRejoin: Bool,
+                   secret: String? = nil)
         case welcome(GameState)
         case rejected(RejectReason)
         case intent(id: UUID, Intent)

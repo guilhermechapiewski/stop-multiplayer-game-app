@@ -61,7 +61,12 @@ struct AnswerField: View {
                         .textInputAutocapitalization(.words)
                         .submitLabel(isLast ? .done : .next)
                         .onSubmit { focus.wrappedValue = isLast ? nil : index + 1 }
-                        .onChange(of: text) { _, newValue in model.update(index: index, text: newValue) }
+                        .onChange(of: text) { _, newValue in
+                            // The host keeps no more than this, so neither does the field.
+                            let clamped = AnswerText.clamped(newValue)
+                            if clamped != newValue { text = clamped }
+                            model.update(index: index, text: clamped)
+                        }
                         .accessibilityLabel(Text(verbatim: category))
                 }
             }

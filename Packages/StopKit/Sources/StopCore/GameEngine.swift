@@ -5,7 +5,7 @@ import Foundation
 public enum GameEngine {
     public static func newGame(gameID: UUID, hostID: PlayerID, hostName: String, settings: GameSettings,
                                language: GameLanguage) throws(GameError) -> GameState {
-        let name = hostName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = Player.clampedName(hostName)
         guard !name.isEmpty else { throw .invalidSettings }
         return GameState(gameID: gameID, hostID: hostID, version: 0, language: language,
                          settings: try settings.validated(),
@@ -53,10 +53,10 @@ public enum GameEngine {
                                            silentScoring: silentScoring, sender: sender, state: &state)
         case .startGame:
             return try startGame(sender: sender, state: &state, using: &rng)
-        case .stop(let answers):
-            return try stop(answers, kind: .stop, sender: sender, state: &state)
-        case .giveUp(let answers):
-            return try stop(answers, kind: .giveUp, sender: sender, state: &state)
+        case .stop(let round, let answers):
+            return try stop(answers, round: round, kind: .stop, sender: sender, state: &state)
+        case .giveUp(let round, let answers):
+            return try stop(answers, round: round, kind: .giveUp, sender: sender, state: &state)
         case .forceEndRound:
             return try forceEndRound(sender: sender, state: &state)
         case .submitAnswers(let round, let answers):

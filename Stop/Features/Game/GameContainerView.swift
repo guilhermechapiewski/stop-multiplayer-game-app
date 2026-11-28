@@ -65,6 +65,8 @@ struct GameScreen: View {
     @Environment(\.reduceMotion) private var reduceMotion
     @Environment(\.isPracticeGame) private var isPractice
     @State private var hostAwayGate = HostAwayGate()
+    /// Everyone else has been away for `HostAloneNotice.grace` (host only).
+    @State private var showsHostAlone = false
     /// The round whose lock is being stamped "STOP!" over the screen.
     @State private var stampedRound: Round?
     @State private var toast: ToastItem?
@@ -115,8 +117,12 @@ struct GameScreen: View {
                 if hostAway == .banner {
                     hostAwayOverlay(.banner)
                         .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+                } else if showsHostAlone {
+                    HostAloneNotice()
+                        .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
                 }
             }
+            .animation(reduceMotion ? .easeInOut(duration: 0.2) : .smooth(duration: 0.3), value: showsHostAlone)
             .animation(reduceMotion ? nil : .smooth(duration: 0.35), value: stage)
             .animation(reduceMotion ? .easeInOut(duration: 0.2) : .smooth(duration: 0.3), value: hostAway)
             .animation(reduceMotion ? .easeInOut(duration: 0.2) : .smooth(duration: 0.3),
@@ -171,6 +177,11 @@ struct GameScreen: View {
             stampedRound = nil
         }
         .onChange(of: client.hostStatus, initial: true) { _, status in hostAwayGate.update(status) }
+        .task(id: isHostAlone) {
+            guard isHostAlone else { return showsHostAlone = false }
+            do { try await Task.sleep(for: HostAloneNotice.grace) } catch { return }
+            showsHostAlone = true
+        }
         .onChange(of: client.errorCount) {
             // A fresh item for every error (even a repeat of the last one), so it shows again and restarts the timer.
             if let error = client.lastError, ErrorToast.shows(error) { toast = ToastItem(error: error) }
@@ -180,6 +191,11 @@ struct GameScreen: View {
             do { try await Task.sleep(for: Self.toastDuration) } catch { return }
             toast = nil
         }
+    }
+
+    /// The host with every other player away (never in practice: bots don't go away).
+    private var isHostAlone: Bool {
+        !isPractice && HostAloneNotice.applies(to: client.state, isHost: client.isHost)
     }
 
     /// How the host-away overlay shows, if it does: never for the host itself (or in practice, where this phone

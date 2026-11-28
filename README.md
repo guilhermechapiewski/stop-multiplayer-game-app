@@ -156,6 +156,19 @@ player ID and last snapshot version; the host replies with the current snapshot.
 on every change, so if the host app is closed and reopened it restores the game and advertises it again, and
 everyone rejoins. Clients save their in-progress answers per game and round, so the answers you've typed come back with you.
 
+A few more guards keep this dependable on real phones. A client back from the background expects to hear from
+the host within 2 seconds and otherwise dials again at once, rather than trusting a connection that may have
+died while the app was suspended; a first connection gets 10 seconds to be welcomed (peer-to-peer Wi-Fi can be
+slow to come up). The host replaces its listener every time it returns to the foreground, closes connections
+that have been silent for 10 seconds (or never said hello), and tells a host whose players are all away to
+check its own Wi-Fi. A STOP names the round it was made in, so one sent while disconnected can't stop a later
+round.
+
+**Identity.** Each phone has a random player ID, kept in the keychain as a this-device-only item, so a phone
+set up from another phone's backup gets an ID of its own. Every hello also carries a random secret from the
+profile: the host ties it to the player ID the first time it sees it, and turns away anyone else using that ID.
+The host cuts names to 20 characters and answers to 60.
+
 ```
             Host iPhone                              Each player's iPhone
  +-------------------------------+            +-------------------------------+

@@ -31,14 +31,15 @@ extension ClientSession {
     func closeConnection() {
         guard let connection else { return }
         self.connection = nil
-        isWelcomed = false
+        connectionDidReset()
         connection.close()
     }
 
     private func connectionClosed(_ closed: any Connection) {
         guard connection?.id == closed.id else { return }
         connection = nil
-        isWelcomed = false
+        connectionDidReset()
+        SessionLog.client.notice("connection closed")
         lostConnection()
     }
 
