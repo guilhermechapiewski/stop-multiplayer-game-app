@@ -223,17 +223,21 @@ Word game for friends nearby
 
 **Promotional Text** (170):
 ```
-The classic word game for iPhones in the same room. Everyone writes at once, STOP locks every phone, and you score together. No internet, no accounts, no ads.
+No pen, no paper? No problem! The classic word game for iPhones in the same room: everyone writes at once and STOP locks every phone. No internet, no accounts, no ads.
 ```
 
 **Description** (4000):
 ```
-Stop is the classic word game (also known as Adedanha), for iPhones in the same room. Pick the categories, get a letter, and race to fill in a word for each one. The first to finish shouts STOP, and once enough players have stopped, every phone locks at once. No internet, no accounts and no ads.
+No pen and no paper? No problem! Stop brings the classic word game (also known as Adedanha) to the iPhones in the room and makes the fun happen.
+
+Unlike most games, Stop is meant to be played with other people: it doesn't do much if you're on your own. And we kept it as close as possible to the paper version, so the app stays out of the way: less interference, more interaction and more fun. You still read your answers out loud, argue about them and decide the points together.
+
+Pick the categories, get a letter, and race to fill in a word for each one. The first to finish shouts STOP, and once enough players have stopped, every phone locks at once. No internet, no accounts and no ads.
 
 HOW TO PLAY
 • One player hosts a game and picks the categories: Name, Animal, Fruit, Country... or your own.
 • Everyone nearby taps Join a game and picks the game. No codes to type.
-• A letter appears, then a 3-2-1 countdown, and everyone writes at the same time.
+• A letter appears, then a 3-2-1 countdown, and everyone writes at the same time. Not a good letter? The host can roll another one before the countdown ends.
 • Fill in every category and tap STOP. When enough players stop, every phone locks instantly.
 • Score together: each player reads their answer out loud and gives it 10 (unique), 5 (repeated) or 0, and it shows with its points on every phone. Prefer quiet? Silent mode shows every answer at once. When all have scored, the host moves on to the next category, and can go back to fix a score. The app never judges; the table decides.
 • See the round ranking and running totals, and play as many rounds as you like.
@@ -244,6 +248,7 @@ MADE FOR GAME NIGHT
 • The host decides how many stops end a round, and can let players give up on a hard letter.
 • All 26 letters, with no repeats until every letter has come up.
 • In English and Portuguese: each phone shows its own language in the same game.
+• A friend doesn't have the app yet? Tell a friend shows a QR code they can scan to get it.
 • Built-in and custom categories (your last game's categories are ready for the next one), haptics, optional sounds, VoiceOver, larger text and dark mode.
 
 PRIVATE BY DESIGN
@@ -302,17 +307,21 @@ Adedanha com amigos por perto
 
 **Promotional Text** (170):
 ```
-O clássico jogo de palavras para iPhones na mesma sala. Todos escrevem juntos, o STOP trava todos os celulares e vocês pontuam juntos. Sem internet, contas ou anúncios.
+Sem papel e caneta? Sem problema! O clássico jogo de palavras para iPhones na mesma sala: todos escrevem juntos e o STOP trava tudo. Sem internet, contas ou anúncios.
 ```
 
 **Description** (4000):
 ```
-O Stop é o clássico jogo de palavras (também chamado de Adedanha), para iPhones na mesma sala. Escolham as categorias, recebam uma letra e corram para escrever uma palavra em cada uma. Quem terminar primeiro grita STOP, e quando jogadores suficientes dão STOP, todos os celulares travam na hora. Sem internet, sem contas e sem anúncios.
+Sem papel e sem caneta? Sem problema! O Stop traz o clássico jogo de palavras (também chamado de Adedanha) para os iPhones da sala e faz a diversão acontecer.
+
+Diferente da maioria dos jogos, o Stop foi feito para jogar com outras pessoas: sozinho, ele não faz muita coisa. E nós o deixamos o mais parecido possível com a versão no papel, para o app não ficar no caminho: menos interferência, mais interação e mais diversão. Vocês continuam lendo as respostas em voz alta, discutindo e decidindo os pontos juntos.
+
+Escolham as categorias, recebam uma letra e corram para escrever uma palavra em cada uma. Quem terminar primeiro grita STOP, e quando jogadores suficientes dão STOP, todos os celulares travam na hora. Sem internet, sem contas e sem anúncios.
 
 COMO JOGAR
 • Um jogador cria a partida e escolhe as categorias: Nome, Animal, Fruta, País... ou as suas.
 • Quem está por perto toca em Entrar em uma partida e escolhe a partida. Sem códigos para digitar.
-• Aparece uma letra, depois uma contagem 3-2-1, e todo mundo escreve ao mesmo tempo.
+• Aparece uma letra, depois uma contagem 3-2-1, e todo mundo escreve ao mesmo tempo. A letra não agradou? Quem criou o jogo pode sortear outra antes de a contagem terminar.
 • Preencha todas as categorias e toque em STOP. Quando jogadores suficientes dão STOP, todos os celulares travam na hora.
 • Pontuem juntos: cada pessoa lê a sua resposta em voz alta e dá a nota: 10 (única), 5 (repetida) ou 0, e ela aparece com os pontos em todos os celulares. Preferem sem falar? O modo silencioso mostra todas as respostas de uma vez. Quando todo mundo pontuou, quem criou o jogo passa para a próxima categoria, e pode voltar para corrigir uma nota. O app nunca julga; quem decide é a turma.
 • Vejam a classificação da rodada e o placar geral, e joguem quantas rodadas quiserem.
@@ -323,6 +332,7 @@ FEITO PARA REUNIR A TURMA
 • Quem cria o jogo decide quantos STOPs encerram a rodada, e pode deixar os jogadores desistirem de uma letra difícil.
 • Todas as 26 letras, sem repetir até que todas tenham saído.
 • Em português e inglês: cada celular mostra o próprio idioma na mesma partida.
+• Um amigo ainda não tem o app? Conte para um amigo mostra um código QR para ele escanear e baixar.
 • Categorias prontas e personalizadas (as da última partida já ficam prontas para a próxima), vibração, sons opcionais, VoiceOver, texto maior e modo escuro.
 
 PRIVACIDADE DE VERDADE
