@@ -17,6 +17,11 @@ final class AccessibilityAuditTests: XCTestCase {
         waitFor(app.buttons["hostGameButton"])
         try audit(app, "home")
 
+        app.buttons["howToPlayButton"].tap()
+        waitFor(app.buttons["howToPlayDone"])
+        try audit(app, "how-to-play")
+        app.buttons["howToPlayDone"].tap()
+
         app.buttons["hostGameButton"].tap()
         waitFor(app.buttons["createGameButton"])
         try audit(app, "host-setup")
@@ -79,6 +84,11 @@ final class AccessibilityAuditTests: XCTestCase {
         let navigationBar = app.navigationBars.firstMatch
         if [.contrast, .dynamicType].contains(issue.auditType),
            navigationBar.exists, frame.maxY <= navigationBar.frame.maxY + 1 {
+            return true
+        }
+        // A sheet has a navigation bar of its own (the system's title and Done), below the screen's.
+        if [.contrast, .dynamicType].contains(issue.auditType),
+           app.navigationBars.allElementsBoundByIndex.contains(where: { $0.frame.contains(frame) }) {
             return true
         }
         let bottomBar = app.otherElements["bottomActionBar"]

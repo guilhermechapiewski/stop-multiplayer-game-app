@@ -457,6 +457,28 @@
         }
       }
     },
+    "An answer nobody else wrote." : {
+      "comment" : "How to play: what scores 10 points.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma resposta que ninguém mais escreveu."
+          }
+        }
+      }
+    },
+    "An answer someone else wrote too." : {
+      "comment" : "How to play: what scores 5 points.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma resposta que outra pessoa também escreveu."
+          }
+        }
+      }
+    },
     "Answer hidden until scored" : {
       "comment" : "VoiceOver value of a scoring row in read-aloud mode while that player hasn't scored yet (read after the name).",
       "localizations" : {
@@ -640,6 +662,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Os robôs vão com calma e pedem STOP depois de um minuto ou mais. Bom para aprender."
+          }
+        }
+      }
+    },
+    "Call STOP" : {
+      "comment" : "How to play, step 4 title.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dê STOP"
           }
         }
       }
@@ -941,6 +974,17 @@
         }
       }
     },
+    "Filled in every category? Tap STOP. Once enough players have stopped, every phone locks and nobody can write any more." : {
+      "comment" : "How to play, step 4.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preencheu todas as categorias? Toque em STOP. Quando jogadores suficientes derem STOP, todos os celulares travam e ninguém escreve mais nada."
+          }
+        }
+      }
+    },
     "Final standings" : {
       "comment" : "Game over: heading of the final ranking.",
       "localizations" : {
@@ -1073,6 +1117,17 @@
         }
       }
     },
+    "Get a letter" : {
+      "comment" : "How to play, step 2 title.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sorteie a letra"
+          }
+        }
+      }
+    },
     "Get ready to write!" : {
       "comment" : "Under the 3-2-1 countdown before writing starts.",
       "localizations" : {
@@ -1080,6 +1135,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Prepare-se para escrever!"
+          }
+        }
+      }
+    },
+    "Get together" : {
+      "comment" : "How to play, step 1 title.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Reúna a turma"
           }
         }
       }
@@ -1171,6 +1237,28 @@
         }
       },
       "comment" : "Home button that starts setting up a game on this phone."
+    },
+    "How many players must call STOP to end a round." : {
+      "comment" : "How to play: a host choice.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quantos jogadores precisam dar STOP para a rodada acabar."
+          }
+        }
+      }
+    },
+    "How to play" : {
+      "comment" : "Home button and title of the screen that explains the rules.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Como jogar"
+          }
+        }
+      }
     },
     "If your friends are still playing, check that Wi‑Fi is on on this phone." : {
       "comment" : "Message of the notice the host sees when every other player is away: the host's own phone may have lost its connection.",
@@ -1314,6 +1402,17 @@
         }
       },
       "comment" : "Button that stops reconnecting to an interrupted game."
+    },
+    "Left blank, or not accepted by the group." : {
+      "comment" : "How to play: what scores 0 points.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Em branco, ou que a turma não aceitou."
+          }
+        }
+      }
     },
     "Left — score for %@" : {
       "comment" : "Host-only control in scoring for a player who left. %@ is the player's name.",
@@ -1535,6 +1634,28 @@
         }
       }
     },
+    "One category at a time, read your answer out loud and give it its points. The group decides what counts; the app never judges." : {
+      "comment" : "How to play, step 5.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uma categoria por vez, leia a sua resposta em voz alta e dê os pontos dela. Quem decide o que vale é a turma; o app nunca julga."
+          }
+        }
+      }
+    },
+    "One player taps Host a game and picks the categories. Everyone else taps Join a game and picks it from the list. Every phone needs Wi‑Fi turned on." : {
+      "comment" : "How to play, step 1. Host a game and Join a game are the Home buttons.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um jogador toca em Criar um jogo e escolhe as categorias. Os outros tocam em Entrar em um jogo e escolhem o jogo na lista. Todos os celulares precisam estar com o Wi‑Fi ligado."
+          }
+        }
+      }
+    },
     "Only the host can do that." : {
       "comment" : "Error toast.",
       "localizations" : {
@@ -1634,6 +1755,17 @@
         }
       }
     },
+    "Play again" : {
+      "comment" : "How to play, step 6 title.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Joguem de novo"
+          }
+        }
+      }
+    },
     "Play on your own against computer players." : {
       "localizations" : {
         "pt-BR" : {
@@ -1674,6 +1806,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jogando contra"
+          }
+        }
+      }
+    },
+    "Points" : {
+      "comment" : "How to play: title of the points card.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pontos"
           }
         }
       }
@@ -1773,6 +1916,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Em voz alta: cada resposta aparece quando a pessoa dá a nota dela, então leia a sua em voz alta antes."
+          }
+        }
+      }
+    },
+    "Read the rules of the game." : {
+      "comment" : "VoiceOver hint of Home's How to play button.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leia as regras do jogo."
           }
         }
       }
@@ -1997,6 +2151,17 @@
         }
       }
     },
+    "Score together" : {
+      "comment" : "How to play, step 5 title.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pontuem juntos"
+          }
+        }
+      }
+    },
     "Score your answer" : {
       "comment" : "Title above the 10 / 5 / 0 score picker.",
       "localizations" : {
@@ -2026,6 +2191,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ver resultados"
+          }
+        }
+      }
+    },
+    "See the round ranking and the totals, then play another round with a new letter. When the host ends the game, the highest total wins." : {
+      "comment" : "How to play, step 6.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vejam a classificação da rodada e o placar geral, e joguem outra rodada com uma letra nova. Quando quem criou o jogo encerrar, ganha quem tiver mais pontos."
           }
         }
       }
@@ -2228,6 +2404,17 @@
         }
       }
     },
+    "Stop is the classic pen-and-paper word game, on your phones. It’s played together: you need at least 2 players in the same room." : {
+      "comment" : "How to play: introduction.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Stop é o clássico jogo de palavras de papel e caneta, agora nos celulares. É para jogar junto: precisa de pelo menos 2 jogadores na mesma sala."
+          }
+        }
+      }
+    },
     "Stop!" : {
       "comment" : "VoiceOver label and announcement for the full-screen stamp when a round locks.",
       "localizations" : {
@@ -2371,6 +2558,17 @@
         }
       }
     },
+    "The host decides" : {
+      "comment" : "How to play: title of the card listing the host's choices.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quem cria o jogo decide"
+          }
+        }
+      }
+    },
     "The host ended the round" : {
       "comment" : "Caption under the full-screen STOP! stamp when the host force-ended the round.",
       "localizations" : {
@@ -2411,6 +2609,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quem criou o jogo tirou você da partida."
+          }
+        }
+      }
+    },
+    "The host starts the round. A letter comes up, then a 3-2-1 countdown. Letters don’t repeat until all 26 have come up." : {
+      "comment" : "How to play, step 2.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quem criou o jogo começa a rodada. Sai uma letra e depois vem a contagem 3-2-1. As letras não se repetem até que todas as 26 tenham saído."
           }
         }
       }
@@ -2547,6 +2756,17 @@
         }
       }
     },
+    "To draw a new letter before the countdown ends." : {
+      "comment" : "How to play: a host choice.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sortear outra letra antes de a contagem terminar."
+          }
+        }
+      }
+    },
     "Total" : {
       "comment" : "Round results section: overall ranking so far.",
       "localizations" : {
@@ -2678,6 +2898,50 @@
         }
       },
       "comment" : "Onboarding question above the name field."
+    },
+    "Whether answers are read out loud or all shown at once (silent mode)." : {
+      "comment" : "How to play: a host choice.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se as respostas são lidas em voz alta ou aparecem todas de uma vez (modo silencioso)."
+          }
+        }
+      }
+    },
+    "Whether players can give up on a hard letter and hand in blank answers." : {
+      "comment" : "How to play: a host choice.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Se os jogadores podem desistir de uma letra difícil e entregar respostas em branco."
+          }
+        }
+      }
+    },
+    "Write fast" : {
+      "comment" : "How to play, step 3 title.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escreva rápido"
+          }
+        }
+      }
+    },
+    "Write one word that starts with the letter for each category." : {
+      "comment" : "How to play, step 3.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escreva, em cada categoria, uma palavra que comece com a letra."
+          }
+        }
+      }
     },
     "You" : {
       "comment" : "VoiceOver: this chip is the local player.",

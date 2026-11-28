@@ -1,10 +1,12 @@
 import SwiftUI
 
-/// The main menu: host or join (and, in Debug builds only, practice with bots); the gear opens Settings.
+/// The main menu: host or join (and, in Debug builds only, practice with bots), and how to play; the gear opens
+/// Settings.
 struct HomeView: View {
     let model: AppModel
 
     @State private var showsSettings = false
+    @State private var showsHowToPlay = false
 
     var body: some View {
         NavigationStack {
@@ -24,6 +26,9 @@ struct HomeView: View {
             }
             .sheet(isPresented: $showsSettings) {
                 SettingsView(model: model)
+            }
+            .sheet(isPresented: $showsHowToPlay) {
+                HowToPlayView()
             }
         }
     }
@@ -69,6 +74,13 @@ struct HomeView: View {
             .accessibilityHint("Play on your own against computer players.")
             .accessibilityIdentifier("practiceButton")
             #endif
+
+            Button { showsHowToPlay = true } label: {
+                Label("How to play", systemImage: "questionmark.circle.fill")
+            }
+            .buttonStyle(.link)
+            .accessibilityHint("Read the rules of the game.")
+            .accessibilityIdentifier("howToPlayButton")
         }
     }
 }
