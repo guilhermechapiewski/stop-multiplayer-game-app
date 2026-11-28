@@ -1,6 +1,7 @@
 # Publishing Stop to the App Store
 
-App Store name: **Stop: Multiplayer Party Game** (28 characters). The home screen keeps the short display name **Stop!**.
+App Store name: **Stop: Multiplayer Party Game** (28 characters); in Portuguese (Brazil), **Stop: Adedanha
+Multiplayer** (26). The home screen keeps the short display name **Stop!** in both.
 `python3 tools/check_listing.py` checks every field against Apple's limits; run it after any listing edit.
 
 ## Step 1. Publish the website and privacy policy
@@ -297,12 +298,12 @@ Not applicable. The app is not in a regulated industry and contains no protected
 
 **Name** (30):
 ```
-Stop: Multiplayer Party Game
+Stop: Adedanha Multiplayer
 ```
 
 **Subtitle** (30):
 ```
-Adedanha com amigos por perto
+Jogo de palavras com amigos
 ```
 
 **Promotional Text** (170):
@@ -344,5 +345,5 @@ O Stop é totalmente grátis, sem nada para desbloquear. O código-fonte está p
 
 **Keywords** (100):
 ```
-adedanha,stop,jogo de palavras,família,amigos,festa,categorias,multiplayer,offline,local
+adedonha,nome lugar objeto,família,festa,categorias,offline,local,letras,turma,sem internet,grupo
 ```
