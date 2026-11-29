@@ -100,7 +100,7 @@ Your app → **General** → **App Privacy**.
 ## Step 7. Build and upload
 
 1. `git pull`. In Xcode: scheme **Stop** → destination **Any iOS Device (arm64)**.
-2. Version `1.0` (`MARKETING_VERSION`) and Build (`CURRENT_PROJECT_VERSION`) both come from
+2. Version (`MARKETING_VERSION`, now `1.0.1`) and Build (`CURRENT_PROJECT_VERSION`) both come from
    `Config/Project.xcconfig`. Every upload needs a higher build number: bump `CURRENT_PROJECT_VERSION` in that
    file before each upload, and commit the change (it holds nothing private). The Version must match the
    version page in App Store Connect.
@@ -209,6 +209,35 @@ running the TestFlight build you're submitting.
    `docs/images/app-store-badge-pt-br.svg` and point the pt page's `<img>` at it.
 3. **Accessibility Nutrition Labels** (optional): **App Accessibility** → **Get Started**.
    Declare only what you checked on a device (VoiceOver, Larger Text, Dark Interface, Reduced Motion...).
+
+## Updates
+
+For an update (1.0.1 and later): bump `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in
+`Config/Project.xcconfig`, upload the build (Step 7), then in App Store Connect click **+** next to **iOS App**
+in the left column, enter the version number, select the build, fill in **What's New in This Version** (in
+both languages) and submit (Step 10). The rest of the listing carries over.
+
+### 1.0.1 — What's New
+
+English (U.S.):
+
+```
+Fixes from a game night with ten players:
+• Delete any category, built-in ones included (swipe left; you can restore them later).
+• Moving to the next category in scoring scrolls back to the top, so everyone sees the category name.
+• Reordering categories right after typing a new one no longer makes the list jump.
+• In a full room, the game menu button no longer covers scores, and "Waiting for…" stays short.
+```
+
+Portuguese (Brazil):
+
+```
+Correções de uma noite de jogo com dez pessoas:
+• Apague qualquer categoria, inclusive as que vêm no app (deslize para a esquerda; dá para restaurar depois).
+• Ao passar para a próxima categoria na pontuação, a tela volta ao topo e todo mundo vê o nome da categoria.
+• Reordenar as categorias logo depois de digitar uma nova não faz mais a lista pular.
+• Com a sala cheia, o botão do menu não cobre mais as notas, e o "Esperando…" fica curto.
+```
 
 ## Listing — English (U.S.)
 

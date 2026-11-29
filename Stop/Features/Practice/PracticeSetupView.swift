@@ -26,6 +26,8 @@ struct PracticeSetupView: View {
                 GameOptionsSections(setup: practice.setup, maxStops: practice.maxStops)
             }
             .themedList()
+            // As in host setup: a focused category field would yank a dragged category away.
+            .scrollDismissesKeyboard(.immediately)
             .animation(reduceMotion ? nil : .smooth(duration: 0.25), value: practice.botCount)
             .navigationTitle("Practice")
             .navigationBarTitleDisplayMode(.inline)

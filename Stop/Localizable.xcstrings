@@ -666,6 +666,17 @@
         }
       }
     },
+    "Brings back the built-in categories you deleted." : {
+      "comment" : "VoiceOver hint for the Restore deleted categories button.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traz de volta as categorias padrão que você apagou."
+          }
+        }
+      }
+    },
     "Call STOP" : {
       "comment" : "How to play, step 4 title.",
       "localizations" : {
@@ -761,6 +772,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Criar jogo"
+          }
+        }
+      }
+    },
+    "Delete" : {
+      "comment" : "Swipe action and VoiceOver action that deletes a category from game setup (a built-in one can be restored).",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apagar"
           }
         }
       }
@@ -1014,17 +1036,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Forçar fim da rodada"
-          }
-        }
-      }
-    },
-    "Forget" : {
-      "comment" : "Swipe action that deletes a remembered custom category.",
-      "localizations" : {
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Esquecer"
           }
         }
       }
@@ -2074,6 +2085,17 @@
       },
       "comment" : "About link to report an issue on GitHub."
     },
+    "Restore deleted categories" : {
+      "comment" : "Game setup button that brings back the built-in categories the host deleted.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Restaurar categorias apagadas"
+          }
+        }
+      }
+    },
     "Round %lld" : {
       "comment" : "Round number.",
       "localizations" : {
@@ -2811,6 +2833,17 @@
         }
       }
     },
+    "Waiting for %@ and %lld more" : {
+      "comment" : "Scoring, in a full room: who still has to score. %1$@ is two names, e.g. \"Ana, Bia\"; %2$lld is how many more players (always 2 or more).",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando %1$@ e mais %2$lld"
+          }
+        }
+      }
+    },
     "Waiting for %@ to come back" : {
       "comment" : "Title while the host's phone is away (app in the background or out of range). %@ is the host's name.",
       "localizations" : {
@@ -3086,13 +3119,13 @@
         }
       }
     },
-    "Your categories are remembered on this phone for future games. Swipe left on one to forget it." : {
+    "Your categories are remembered on this phone for future games. Swipe left on any category to delete it." : {
       "comment" : "Game setup footer under the custom category field.",
       "localizations" : {
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Suas categorias ficam guardadas neste celular para os próximos jogos. Deslize uma para a esquerda para esquecê-la."
+            "value" : "Suas categorias ficam guardadas neste celular para os próximos jogos. Deslize qualquer categoria para a esquerda para apagá-la."
           }
         }
       }

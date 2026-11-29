@@ -517,6 +517,21 @@ struct AppModelTests {
         model.leaveGame()
     }
 
+    @Test func mockBotsArgumentSetsHowManyBotsPlay() async throws {
+        let model = makeModel(arguments: ["-mockGame", "-mockBots", "9", "-playerName", "Gui"])
+        await model.bootstrap()
+
+        let launch = try #require(sessions.mockLaunches.first)
+        #expect(launch.botNames.count == 9)
+        #expect(Array(launch.botNames.prefix(3)) == ["Ana", "Bia", "Caio"])
+        #expect(Set(launch.botNames).count == 9)
+        model.leaveGame()
+        // Out of range or not a number: clamped, or the usual three.
+        #expect(LaunchOptions(arguments: ["-mockBots", "40"]).mockBotCount == AppModel.allMockBotNames.count)
+        #expect(LaunchOptions(arguments: ["-mockBots", "0"]).mockBotCount == 1)
+        #expect(LaunchOptions(arguments: ["-mockBots", "x"]).mockBotCount == nil)
+    }
+
     @Test func mockGameIsSeededAndPersistedWithoutGiveUp() async throws {
         let model = makeModel(arguments: ["-mockGame", "-mockSeed", "7", "-playerName", "Gui"])
         await model.bootstrap()

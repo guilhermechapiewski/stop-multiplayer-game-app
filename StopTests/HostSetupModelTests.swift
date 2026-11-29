@@ -134,7 +134,7 @@ struct HostSetupModelTests {
         let model = await makeModel()
         await model.addCustom("Cartoons")
 
-        await model.deleteCustom("Cartoons")
+        await model.delete("Cartoons")
 
         #expect(!model.available.contains("Cartoons"))
         #expect(!model.selected.contains("Cartoons"))
@@ -145,11 +145,85 @@ struct HostSetupModelTests {
         await store.saveCustomCategories(["Cartoons", "Bands"])
         let model = HostSetupModel(store: store, language: .en)
 
-        await model.deleteCustom("Cartoons")
+        await model.delete("Cartoons")
 
         #expect(model.isCustom("Bands"))
         #expect(!model.available.contains("Cartoons"))
         #expect(await store.loadCustomCategories() == ["Bands"])
+    }
+
+    // MARK: Deleting built-in categories
+
+    @Test func deletingBuiltInCategoryHidesItForFutureGames() async {
+        let model = await makeModel()
+        #expect(model.selected.contains("Name"))
+
+        await model.delete("Name")
+
+        #expect(!model.available.contains("Name"))
+        #expect(!model.selected.contains("Name"))
+        #expect(model.hasHiddenBuiltIns)
+        #expect(await store.loadHiddenCategories() == ["Name"])
+        #expect(await store.loadCustomCategories().isEmpty)
+
+        let reopened = await makeModel()
+        #expect(!reopened.available.contains("Name"))
+        #expect(!reopened.selected.contains("Name"))
+        // The default selection fills up from the built-ins still on offer.
+        let visible = DefaultCategories.list(for: .en).filter { $0 != "Name" }
+        #expect(reopened.selected == Array(visible.prefix(6)))
+    }
+
+    @Test func deletingCustomCategoryThroughDeleteForgetsIt() async {
+        let model = await makeModel()
+        await model.addCustom("Cartoons")
+        await model.delete("Cartoons")
+        #expect(!model.available.contains("Cartoons"))
+        #expect(await store.loadCustomCategories().isEmpty)
+        #expect(await store.loadHiddenCategories().isEmpty)
+        #expect(!model.hasHiddenBuiltIns)
+    }
+
+    @Test func restoringBuiltInsBringsThemBackUnselected() async {
+        let model = await makeModel()
+        await model.delete("Name")
+        await model.delete("Job")
+
+        await model.restoreBuiltIns()
+
+        #expect(Array(model.available.prefix(DefaultCategories.list(for: .en).count)) == DefaultCategories.list(for: .en))
+        #expect(!model.selected.contains("Name"))
+        #expect(!model.hasHiddenBuiltIns)
+        #expect(await store.loadHiddenCategories().isEmpty)
+    }
+
+    @Test func addingTheNameOfADeletedBuiltInBringsItBack() async {
+        let model = await makeModel()
+        await model.delete("Animal")
+
+        await model.addCustom("animal")
+
+        #expect(model.selected.last == "Animal")
+        #expect(!model.isCustom("Animal"))
+        #expect(await store.loadHiddenCategories().isEmpty)
+        #expect(await store.loadCustomCategories().isEmpty)
+    }
+
+    @Test func deletingBeforeLoadKeepsOtherHiddenBuiltIns() async {
+        await store.saveHiddenCategories(["Job"])
+        let model = HostSetupModel(store: store, language: .en)
+
+        await model.delete("Name")
+
+        #expect(Set(await store.loadHiddenCategories()) == ["Job", "Name"])
+        #expect(!model.available.contains("Job"))
+    }
+
+    @Test func lastCategoriesSkipDeletedBuiltIns() async {
+        await store.saveHiddenCategories(["Fruit"])
+        await store.saveLastCategories(["Fruit", "City", "Name"])
+        let model = await makeModel()
+        #expect(model.selected == ["City", "Name"])
     }
 
     @Test func toggleAppendsAndRemoves() async {

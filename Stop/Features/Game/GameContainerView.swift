@@ -105,6 +105,9 @@ struct GameScreen: View {
             ZStack {
                 Theme.background.ignoresSafeArea()
                 content
+                    // A full room scrolls every screen: a hard edge keeps rows from passing under the menu
+                    // button, where score badges and points were hidden behind it.
+                    .scrollEdgeEffectStyle(.hard, for: .top)
                     .transition(.opacity)
                     .id(String(describing: stage))
                 if hostAway == .fullScreen {

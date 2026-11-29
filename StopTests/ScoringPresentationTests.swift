@@ -29,6 +29,14 @@ struct ScoringPresentationTests {
          bia.id: ["Beto", "Bee", "Bolivia"], caio.id: ["Bob", "Bat", "Benin"]]
     }
 
+    @Test func waitingLineListsAFewNamesAndCountsTheRest() {
+        #expect(ScoringPresentation.waiting([]) == ([], 0))
+        #expect(ScoringPresentation.waiting(["Ana", "Bia", "Caio"]) == (["Ana", "Bia", "Caio"], 0))
+        let room = ["Ana", "Bia", "Caio", "Maria Eduarda", "João Pedro", "Fernanda", "Rafa", "Valentina", "Thiago"]
+        #expect(ScoringPresentation.waiting(room) == (["Ana", "Bia"], 7))
+        #expect(ScoringPresentation.waiting(Array(room.prefix(4))) == (["Ana", "Bia"], 2))
+    }
+
     @Test func presentationShowsDashForBlank() {
         var answers = answers
         answers[caio.id] = nil

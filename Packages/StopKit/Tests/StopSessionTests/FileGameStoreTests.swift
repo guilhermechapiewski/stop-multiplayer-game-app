@@ -76,6 +76,18 @@ struct FileGameStoreTests {
         if file { #expect(await FileGameStore(directory: dir).loadLastCategories() == ["Animal"]) }
     }
 
+    /// Built-in categories the host deleted; nothing saved reads as empty.
+    @Test(arguments: [true, false])
+    func hiddenCategoriesRoundTrip(file: Bool) async {
+        let dir = tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store: any GameStore = file ? FileGameStore(directory: dir) : InMemoryGameStore()
+        #expect(await store.loadHiddenCategories().isEmpty)
+        await store.saveHiddenCategories(["Name", "Job"])
+        #expect(await store.loadHiddenCategories() == ["Name", "Job"])
+        if file { #expect(await FileGameStore(directory: dir).loadHiddenCategories() == ["Name", "Job"]) }
+    }
+
     @Test func corruptFileLoadsAsNil() async throws {
         let dir = tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }

@@ -19,6 +19,9 @@ struct HostSetupView: View {
                 GameOptionsSections(setup: setup, maxStops: Self.maxStops)
             }
             .themedList()
+            // A focused category field keeps pulling the list back to itself, which yanks a category being
+            // dragged away from the finger: scrolling up to the categories puts the keyboard away first.
+            .scrollDismissesKeyboard(.immediately)
             .navigationTitle("New game")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -76,8 +79,10 @@ struct GameOptionsSections: View {
         Section {
             ForEach(Array(setup.selected.enumerated()), id: \.element) { index, category in
                 SelectedCategoryRow(number: index + 1, name: category) { setup.toggle(category) }
+                    .swipeActions { deleteButton(category) }
                     .accessibilityAction(named: "Move up") { move(category, by: -1) }
                     .accessibilityAction(named: "Move down") { move(category, by: 1) }
+                    .accessibilityAction(named: "Delete") { delete(category) }
             }
             .onMove(perform: setup.move)
         } header: {
@@ -111,13 +116,9 @@ struct GameOptionsSections: View {
                 }
                 .accessibilityLabel(category)
                 .accessibilityHint("Adds this category to the game.")
-                .swipeActions {
-                    if setup.isCustom(category) {
-                        Button("Forget", systemImage: "trash", role: .destructive) {
-                            Task { await setup.deleteCustom(category) }
-                        }
-                    }
-                }
+                .accessibilityIdentifier("moreCategory-\(category)")
+                .accessibilityAction(named: "Delete") { delete(category) }
+                .swipeActions { deleteButton(category) }
             }
         } header: {
             ListSectionHeader("More categories")
@@ -142,8 +143,17 @@ struct GameOptionsSections: View {
                     .disabled(newCategory.trimmingCharacters(in: .whitespaces).isEmpty)
                     .accessibilityIdentifier("addCategoryButton")
             }
+            if setup.hasHiddenBuiltIns {
+                Button("Restore deleted categories", systemImage: "arrow.uturn.backward") {
+                    Task { await setup.restoreBuiltIns() }
+                }
+                .font(Theme.Typography.body)
+                .foregroundStyle(Theme.accent)
+                .accessibilityHint("Brings back the built-in categories you deleted.")
+                .accessibilityIdentifier("restoreCategoriesButton")
+            }
         } footer: {
-            Text("Your categories are remembered on this phone for future games. Swipe left on one to forget it.")
+            Text("Your categories are remembered on this phone for future games. Swipe left on any category to delete it.")
                 .foregroundStyle(Theme.secondaryText)
         }
     }
@@ -179,6 +189,14 @@ struct GameOptionsSections: View {
         let name = newCategory
         newCategory = ""
         Task { await setup.addCustom(name) }
+    }
+
+    private func delete(_ category: String) {
+        Task { await setup.delete(category) }
+    }
+
+    private func deleteButton(_ category: String) -> some View {
+        Button("Delete", systemImage: "trash", role: .destructive) { delete(category) }
     }
 
     private func move(_ category: String, by offset: Int) {
@@ -220,6 +238,7 @@ private struct SelectedCategoryRow: View {
         .accessibilityLabel(Text("\(number). \(name)"))
         .accessibilityValue(Text("Selected"))
         .accessibilityHint("Removes this category from the game.")
+        .accessibilityIdentifier("selectedCategory-\(name)")
     }
 }
 

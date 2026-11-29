@@ -99,3 +99,14 @@ struct ScoringPresentation: Equatable {
             : []
     }
 }
+
+extension ScoringPresentation {
+    /// Most names "Waiting for…" lists before it shortens to "Ana, Bia and 7 more".
+    static let waitingNameLimit = 3
+
+    /// Who the "Waiting for…" line names: everyone when they fit; otherwise the first two and how many more.
+    /// A full room would otherwise cut the line off mid-list and hide who's still scoring.
+    static func waiting(_ names: [String]) -> (names: [String], more: Int) {
+        names.count <= waitingNameLimit ? (names, 0) : (Array(names.prefix(2)), names.count - 2)
+    }
+}

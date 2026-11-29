@@ -46,6 +46,8 @@ public actor FileGameStore: GameStore {
     public func saveCustomCategories(_ c: [String]) { write(c, "categories") }
     public func loadLastCategories() -> [String] { read("lastCategories") ?? [] }
     public func saveLastCategories(_ c: [String]) { write(c, "lastCategories") }
+    public func loadHiddenCategories() -> [String] { read("hiddenCategories") ?? [] }
+    public func saveHiddenCategories(_ c: [String]) { write(c, "hiddenCategories") }
     public func loadHostGame() -> GameState? { read("hostGame") }
     public func saveHostGame(_ s: GameState?) { writeOptional(s, "hostGame") }
     public func loadActiveGame() -> ActiveGameRef? { read("activeGame") }

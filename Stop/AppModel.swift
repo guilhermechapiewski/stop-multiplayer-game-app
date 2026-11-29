@@ -35,7 +35,10 @@ final class AppModel {
     var soundsEnabled: Bool { !isUITesting && (profile?.soundsEnabled ?? true) }
 
     /// Bots in `-mockGame` mode.
-    static let mockBotNames = ["Ana", "Bia", "Caio"]
+    static let mockBotNames = Array(allMockBotNames.prefix(3))
+    /// Every name `-mockBots <n>` can draw on: a full room (ten players with the local one), long names included.
+    nonisolated static let allMockBotNames = ["Ana", "Bia", "Caio", "Maria Eduarda", "João Pedro", "Fernanda", "Rafa",
+                                  "Valentina", "Thiago"]
 
     @ObservationIgnored private let store: any GameStore
     @ObservationIgnored private let factory: any TransportFactory
@@ -404,12 +407,16 @@ final class AppModel {
         // Give up starts off, like a new game; the round results screen turns it on.
         let settings = GameSettings(categories: DefaultCategories.list(for: gameLanguage), stopsRequired: 1,
                                     allowGiveUp: false)
-        guard let game = sessions.launchMockGame(profile, Self.mockBotNames, settings, gameLanguage, launch.mockSeed,
+        guard let game = sessions.launchMockGame(profile, mockBots, settings, gameLanguage, launch.mockSeed,
                                                  store, clock) else {
             route = .home
             return
         }
         start(game)
+    }
+
+    private var mockBots: [String] {
+        launch.mockBotCount.map { Array(Self.allMockBotNames.prefix($0)) } ?? Self.mockBotNames
     }
 
     /// Shows a game whose host and bots are already running.
@@ -527,6 +534,8 @@ struct LaunchOptions: Equatable {
     var mockGame = false
     /// `-mockSeed <n>`: a repeatable mock game (screenshots): fixed letters and bot answers, quick bots.
     var mockSeed: UInt64?
+    /// `-mockBots <n>`: how many bots join a `-mockGame` (1 to 9; three without it).
+    var mockBotCount: Int?
     /// `-playerName <name>`: use this name and skip onboarding.
     var playerName: String?
     /// `-openRoute hostSetup|join|practiceSetup`: open that screen instead of Home (screenshots, UI tests). Like
@@ -544,6 +553,8 @@ struct LaunchOptions: Equatable {
         keepState = arguments.contains("-keepState")
         mockGame = arguments.contains("-mockGame")
         mockSeed = Self.value(after: "-mockSeed", in: arguments).flatMap(UInt64.init)
+        mockBotCount = Self.value(after: "-mockBots", in: arguments).flatMap(Int.init)
+            .map { min(max($0, 1), AppModel.allMockBotNames.count) }
         playerName = Self.value(after: "-playerName", in: arguments)
         openRoute = switch Self.value(after: "-openRoute", in: arguments) {
         case "hostSetup": .hostSetup

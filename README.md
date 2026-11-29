@@ -14,7 +14,8 @@ contribute improvements.
 - Host a game on one iPhone; friends nearby see it and join with one tap. No codes, no accounts.
 - Works on the same Wi-Fi network, or with no router at all (peer-to-peer Wi-Fi), with no internet connection.
 - Built-in categories in English and Brazilian Portuguese, plus your own custom categories (remembered for
-  future games), in any order. The next game you host starts with the categories of the last one.
+  future games), in any order. Swipe left on any category to delete it (deleted built-in ones can be
+  restored). The next game you host starts with the categories of the last one.
 - A random letter every round (all 26 letters, no repeats until every letter has been used), then a 3-2-1
   countdown.
 - STOP locks every phone at the same instant. The host chooses how many stops end a round, and can allow
@@ -115,6 +116,7 @@ They work in Debug builds only (development, UI tests, screenshots); a Release b
 | Argument | Effect |
 |---|---|
 | `-mockGame` | Starts a game against bots "Ana", "Bia" and "Caio" over an in-memory connection, with no network. The bots stop only after you do, so tests control the round. The game is saved like a hosted one, so without a wipe a relaunch comes back to it. |
+| `-mockBots <n>` | With `-mockGame`: how many bots join (1 to 9; 3 by default). `-mockBots 9` fills the room to ten players, some with long names (`FullRoomUITests`). |
 | `-mockSeed <n>` | With `-mockGame`: a repeatable game (the same letters and bot answers every time, quick bots), for screenshots. |
 | `-resetState` | Wipes the on-device store at launch. |
 | `-keepState` | Keeps the store under `-uiTesting` (for UI tests that relaunch the app; `-resetState` still wipes). |

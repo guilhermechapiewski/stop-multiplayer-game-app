@@ -57,6 +57,9 @@ public protocol GameStore: Sendable {
     /// The categories of the last game this device hosted, in play order; empty when none was saved.
     func loadLastCategories() async -> [String]
     func saveLastCategories(_ c: [String]) async
+    /// Built-in categories the host deleted on this device; they stay off the setup screen until restored.
+    func loadHiddenCategories() async -> [String]
+    func saveHiddenCategories(_ c: [String]) async
     func loadHostGame() async -> GameState?
     func saveHostGame(_ s: GameState?) async
     func loadActiveGame() async -> ActiveGameRef?
@@ -70,6 +73,7 @@ public actor InMemoryGameStore: GameStore {
     private var profile: Profile?
     private var categories: [String] = []
     private var lastCategories: [String] = []
+    private var hiddenCategories: [String] = []
     private var hostGame: GameState?
     private var activeGame: ActiveGameRef?
     private var drafts: [String: [String]] = [:]
@@ -82,6 +86,8 @@ public actor InMemoryGameStore: GameStore {
     public func saveCustomCategories(_ c: [String]) { categories = c }
     public func loadLastCategories() -> [String] { lastCategories }
     public func saveLastCategories(_ c: [String]) { lastCategories = c }
+    public func loadHiddenCategories() -> [String] { hiddenCategories }
+    public func saveHiddenCategories(_ c: [String]) { hiddenCategories = c }
     public func loadHostGame() -> GameState? { hostGame }
     public func saveHostGame(_ s: GameState?) { hostGame = s }
     public func loadActiveGame() -> ActiveGameRef? { activeGame }

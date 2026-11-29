@@ -23,6 +23,8 @@ struct ScoringView: View {
     @State private var slideDirection = ScoringCategoryChange.Direction.forward
     /// The "category done" badge's size; the card always leaves room above it for the badge.
     @ScaledMetric(relativeTo: .title3) private var burstSide: CGFloat = CompletedBurst.defaultSide
+    /// Back to the top for every new category, so its name is the first thing everyone reads.
+    @State private var scrollPosition = ScrollPosition(edge: .top)
 
     private var me: PlayerID { client.localPlayerID }
     private var presentation: ScoringPresentation { ScoringPresentation(state: state, viewer: me) }
@@ -51,6 +53,7 @@ struct ScoringView: View {
             .padding(.horizontal, Theme.Spacing.m)
             .padding(.bottom, Theme.Spacing.l)
         }
+        .scrollPosition($scrollPosition)
         .safeAreaInset(edge: .bottom) { picker(presentation) }
         .animation(categoryAnimation, value: index)
         // Arriving at a category that is already complete moves with the slide, without the completion spring.
@@ -60,6 +63,7 @@ struct ScoringView: View {
         .onAppear { settledCategory = index }
         .onChange(of: index) { old, new in
             pendingPick = nil
+            withAnimation(categoryAnimation) { scrollPosition.scrollTo(edge: .top) }
             slideDirection = ScoringCategoryChange.direction(from: old, to: new, otherwise: slideDirection)
             settledCategory = new
         }
@@ -259,15 +263,23 @@ struct ScoringView: View {
         .accessibilityIdentifier("nextCategoryButton")
     }
 
-    /// "Waiting for Ana and Bia" while others still have to score.
+    /// "Waiting for Ana and Bia" while others still have to score; "Waiting for Ana, Bia and 7 more" in a full
+    /// room.
     @ViewBuilder private func waitingLine(_ presentation: ScoringPresentation) -> some View {
         let waiting = presentation.rows.filter { $0.score == nil && $0.presence.isActive && $0.playerID != me }
+        let shown = ScoringPresentation.waiting(waiting.map(\.name))
         if !waiting.isEmpty {
-            Text("Waiting for \(waiting.map(\.name).formatted(.list(type: .and)))")
-                .font(Theme.Typography.caption)
-                .foregroundStyle(Theme.secondaryText)
-                .lineLimit(2)
-                .multilineTextAlignment(.center)
+            Group {
+                if shown.more == 0 {
+                    Text("Waiting for \(shown.names.formatted(.list(type: .and)))")
+                } else {
+                    Text("Waiting for \(shown.names.joined(separator: ", ")) and \(shown.more) more")
+                }
+            }
+            .font(Theme.Typography.caption)
+            .foregroundStyle(Theme.secondaryText)
+            .lineLimit(2)
+            .multilineTextAlignment(.center)
         }
     }
 }
