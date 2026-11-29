@@ -222,21 +222,21 @@ both languages) and submit (Step 10). The rest of the listing carries over.
 English (U.S.):
 
 ```
-Fixes from a game night with ten players:
+Bug fixes and improvements:
 • Delete any category, built-in ones included (swipe left; you can restore them later).
 • Moving to the next category in scoring scrolls back to the top, so everyone sees the category name.
 • Reordering categories right after typing a new one no longer makes the list jump.
-• In a full room, the game menu button no longer covers scores, and "Waiting for…" stays short.
+• With many players, the game menu button no longer covers scores, and "Waiting for…" stays short.
 ```
 
 Portuguese (Brazil):
 
 ```
-Correções de uma noite de jogo com dez pessoas:
+Correções e melhorias:
 • Apague qualquer categoria, inclusive as que vêm no app (deslize para a esquerda; dá para restaurar depois).
 • Ao passar para a próxima categoria na pontuação, a tela volta ao topo e todo mundo vê o nome da categoria.
 • Reordenar as categorias logo depois de digitar uma nova não faz mais a lista pular.
-• Com a sala cheia, o botão do menu não cobre mais as notas, e o "Esperando…" fica curto.
+• Com muitos jogadores, o botão do menu não cobre mais as notas, e o "Esperando…" fica curto.
 ```
 
 ## Listing — English (U.S.)
