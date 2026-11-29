@@ -72,9 +72,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  /* The hero's sunburst reaches past the screen's edges on phones. iOS Safari ignores overflow on body alone and
-     scrolled the whole page sideways; clip (unlike hidden) also leaves body from becoming a scroll container.
-     Only the screenshot row scrolls sideways. */
+  /* Belt and braces for .hero's clip: nothing may scroll the page sideways; only the screenshot row does. */
   overflow-x: clip;
 }
 
@@ -327,7 +325,9 @@ p { text-wrap: pretty; }
 
 /* ---------- Home: hero ---------- */
 
-.hero { padding: 8px 0 24px; }
+/* The sunburst reaches past the screen's edges on phones (its rim is transparent anyway). Clip it here, not only
+   on html/body: iOS Safari still lets a finger pan into overflow that is clipped only at the root. */
+.hero { padding: 8px 0 24px; overflow-x: clip; }
 .hero__inner {
   display: grid;
   gap: 8px;
