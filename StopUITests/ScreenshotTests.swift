@@ -77,14 +77,14 @@ final class ScreenshotTests: XCTestCase {
         // run under the status bar, and the menu button covers the points. When the bottom bar cuts into the
         // total standings, scroll up to show that card whole, or else to end it at a row's edge rather than
         // through a name, but no further than keeps the heading clear: the "Round 1 · Letter C" line below
-        // the menu button's top, and the title below the button itself when it is wide enough to reach it.
+        // the top bar's hard scroll edge, which ends at the bottom of the menu button.
         func text(_ english: String, _ portuguese: String) -> XCUIElement {
             app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@",
                                                  english, portuguese)).firstMatch
         }
-        let line = text("Round 1", "Rodada 1").frame, title = text("Round results", "Resultado da rodada").frame
+        let line = text("Round 1", "Rodada 1").frame
         let menu = game.element("gameMenu").frame
-        let room = title.maxX > menu.minX - 8 ? title.minY - menu.maxY - 6 : line.minY - menu.minY
+        let room = line.minY - menu.maxY - 6
         let total = game.element("totalStandings")
         let barTop = app.buttons["nextRoundButton"].frame.minY - 16
         let edges = [total.frame.maxY + 20] + total.descendants(matching: .any).matching(identifier: "standingRow")
