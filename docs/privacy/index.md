@@ -1,8 +1,8 @@
 ---
 title: Privacy Policy · Stop
+alternate: /pt/privacidade/
+alternate_label: Em português
 ---
-
-[Em português](../pt/privacidade/)
 
 # Privacy Policy
 

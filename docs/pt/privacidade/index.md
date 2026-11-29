@@ -1,9 +1,9 @@
 ---
 title: Política de Privacidade · Stop
 lang: pt-BR
+alternate: /privacy/
+alternate_label: In English
 ---
-
-[In English](../../privacy/)
 
 # Política de Privacidade
 
