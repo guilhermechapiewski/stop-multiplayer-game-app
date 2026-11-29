@@ -31,5 +31,6 @@ final class LaunchUITests: XCTestCase {
         XCTAssertTrue(app.textFields["settingsNameField"].waitForExistence(timeout: 5))
         app.buttons["aboutLink"].tap()
         XCTAssertTrue(app.staticTexts["appVersion"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.descendants(matching: .any)["websiteLink"].waitForExistence(timeout: 5))
     }
 }

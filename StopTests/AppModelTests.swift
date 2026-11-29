@@ -33,6 +33,8 @@ struct AppModelTests {
 
     @Test func aboutLinksPointAtProjectSite() {
         let site = "https://guilhermechapiewski.github.io/stop-multiplayer-game-app"
+        #expect(AboutLinks.website(languageCode: "en").absoluteString == site + "/")
+        #expect(AboutLinks.website(languageCode: "pt-BR").absoluteString == site + "/pt/")
         #expect(AboutLinks.privacyPolicy(languageCode: "en").absoluteString == site + "/privacy/")
         #expect(AboutLinks.privacyPolicy(languageCode: "pt-BR").absoluteString == site + "/pt/privacidade/")
         #expect(AboutLinks.privacyPolicy(languageCode: "pt").absoluteString == site + "/pt/privacidade/")

@@ -1700,6 +1700,17 @@
       },
       "comment" : "VoiceOver hint for Report a problem in About."
     },
+    "Opens the Stop website." : {
+      "comment" : "VoiceOver hint for the Website link on the About screen.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abre o site do Stop."
+          }
+        }
+      }
+    },
     "Opens the lobby with your bots. Start the first round from there." : {
       "comment" : "VoiceOver hint for the Start practice button.",
       "localizations" : {
@@ -2906,6 +2917,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Esperando quem criou o jogo voltar"
+          }
+        }
+      }
+    },
+    "Website" : {
+      "comment" : "About screen link that opens the app's website.",
+      "localizations" : {
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Site"
           }
         }
       }
