@@ -72,6 +72,10 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* The hero's sunburst reaches past the screen's edges on phones. iOS Safari ignores overflow on body alone and
+     scrolled the whole page sideways; clip (unlike hidden) also leaves body from becoming a scroll container.
+     Only the screenshot row scrolls sideways. */
+  overflow-x: clip;
 }
 
 body {
@@ -82,7 +86,7 @@ body {
   font-size: 1.0625rem;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 .page-home {
